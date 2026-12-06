@@ -20,7 +20,7 @@ jobs:
           cache-dependency-path: backend/requirements.txt
       - run: pip install -r requirements.txt
       # The LLM is mocked in tests, so no API key is needed and CI costs nothing.
-      - run: pytest -q
+      - run: python -m pytest -q  # -m puts backend/ on sys.path so "import app" works
 
   frontend:
     runs-on: ubuntu-latest

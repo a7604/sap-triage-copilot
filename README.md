@@ -147,7 +147,7 @@ set -a && source .env && set +a
 python -c "from google import genai; c = genai.Client(); [print(m.name) for m in c.models.list()]"
 python -m app.seed             # loads 50 demo tickets (idempotent)
 uvicorn app.main:app --reload  # http://localhost:8000/docs
-pytest -q                      # 20 tests, LLM mocked, no API calls (also run by GitHub Actions CI)
+python -m pytest -q            # 20 tests, LLM mocked, no API calls (also run by GitHub Actions CI)
 ```
 
 **Frontend** (Node 20+):

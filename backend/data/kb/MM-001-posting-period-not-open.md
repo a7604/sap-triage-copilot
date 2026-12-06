@@ -3,7 +3,7 @@ id: MM-001
 module: MM
 title: Posting period not open for goods movement
 typical_priority: P2
-keywords: ["posting period", "period not open", "M7053", "posting only possible in periods", "MMPV", "MMRV", "MIGO", "goods receipt", "month end", "period closed", "GR not posting", "new month"]
+keywords: ["posting period", "period not open", "M7053", "posting only possible in periods", "MMPV", "MMRV", "MIGO", "goods receipt", "month end", "period closed", "GR not posting", "new month", "Buchungsperiode", "Buchungen nur in Perioden", "Buchungskreis", "Periode nicht offen"]
 ---
 ## Symptoms
 - MIGO fails with "Posting only possible in periods 2026/11 and 2026/10 in company code 1000" (message M7053).

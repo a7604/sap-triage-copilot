@@ -26,8 +26,9 @@ MIN_EXAMPLE_SCORE = 4.0
 
 
 def tokenize(text: str) -> list[str]:
-    # Keeps T-codes and tokens like "gr/ir", "v.02", "m7021" intact.
-    return [t for t in re.findall(r"[a-z0-9]+(?:[./_][a-z0-9]+)*", text.lower()) if t not in STOPWORDS]
+    # Keeps T-codes and tokens like "gr/ir", "v.02", "m7021" intact. [^\W_] is "any Unicode letter or
+    # digit", so German words like "überschritten" stay whole instead of losing their umlauts.
+    return [t for t in re.findall(r"[^\W_]+(?:[./_][^\W_]+)*", text.lower()) if t not in STOPWORDS]
 
 
 def _parse(path: Path) -> dict:

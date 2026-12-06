@@ -3,7 +3,7 @@ id: SD-001
 module: SD
 title: Sales order blocked by credit check
 typical_priority: P2
-keywords: ["credit block", "credit limit", "credit check", "VKM1", "VKM3", "blocked SD documents", "credit limit exceeded", "delivery blocked", "order blocked", "FD32", "UKM_BP", "credit management"]
+keywords: ["credit block", "credit limit", "credit check", "VKM1", "VKM3", "blocked SD documents", "credit limit exceeded", "delivery blocked", "order blocked", "FD32", "UKM_BP", "credit management", "Kreditlimit", "Kreditlimit überschritten", "Kreditsperre", "Auftrag gesperrt"]
 ---
 ## Symptoms
 - Sales order saved but delivery cannot be created; order status shows credit block.

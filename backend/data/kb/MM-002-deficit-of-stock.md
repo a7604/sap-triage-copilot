@@ -3,7 +3,7 @@ id: MM-002
 module: MM
 title: Deficit of stock on goods issue or transfer
 typical_priority: P3
-keywords: ["deficit", "deficit of stock", "M7021", "deficit of SL unrestricted-use", "unrestricted use", "negative stock", "goods issue", "GI fails", "MIGO", "MMBE", "stock not available", "batch", "stock is there"]
+keywords: ["deficit", "deficit of stock", "M7021", "deficit of SL unrestricted-use", "unrestricted use", "negative stock", "goods issue", "GI fails", "MIGO", "MMBE", "stock not available", "batch", "stock is there", "Fehlmenge", "frei verwendbarem Lagerbestand", "Warenausgang", "Bestand"]
 ---
 ## Symptoms
 - MIGO goods issue or transfer fails with "Deficit of SL Unrestricted-use 10 PC : <material> <plant> <sloc>" (M7021).

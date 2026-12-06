@@ -35,6 +35,17 @@ def test_deficit_ticket_retrieves_mm_deficit_article():
     assert "MM-002" in ids
 
 
+def test_german_ticket_retrieves_and_clears_threshold():
+    # Regression: German error text used to score 7.2 (below the threshold) and was force-escalated.
+    top = retrieve_kb("Buchungsperiode nicht offen. MIGO Fehler: Buchungen nur in Perioden 2026/11 und 2026/10 im Buchungskreis 3000 möglich.")[0]
+    assert top["id"] == "MM-001" and top["score"] >= triage.KB_MATCH_THRESHOLD
+
+
+def test_tokenizer_keeps_umlauts_and_codes():
+    from app.retrieval import tokenize
+    assert tokenize("Kreditlimit überschritten UKM_BP gr/ir") == ["kreditlimit", "überschritten", "ukm_bp", "gr/ir"]
+
+
 def test_tcode_tokens_match():
     assert retrieve_kb("order stuck in VKM1 credit limit exceeded")[0]["id"] == "SD-001"
 

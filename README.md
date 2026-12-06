@@ -125,7 +125,7 @@ pip install -r requirements.txt
 cp ../.env.example .env        # then set GEMINI_API_KEY and LLM_MODEL (or switch to anthropic)
 set -a && source .env && set +a
 # list the Gemini models your key can use, then put one in LLM_MODEL (prefer a Flash or Flash-Lite model):
-python -c "from google import genai; [print(m.name) for m in genai.Client().models.list()]"
+python -c "from google import genai; c = genai.Client(); [print(m.name) for m in c.models.list()]"
 python -m app.seed             # loads 50 demo tickets (idempotent)
 uvicorn app.main:app --reload  # http://localhost:8000/docs
 pytest -q                      # 18 tests, LLM mocked, no API calls

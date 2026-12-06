@@ -1,0 +1,392 @@
+[
+  {
+    "id": "E01",
+    "subject": "GR fails new month",
+    "body": "Since this morning all of stores in plant 1100 cannot post GR. MIGO error: Posting only possible in periods 2026/11 and 2026/10 in company code 1100. Its 1st December.",
+    "reporter_role": "warehouse supervisor",
+    "created_at": "2026-11-02T08:00:00",
+    "labels": {
+      "module": "MM",
+      "priority": "P1",
+      "expected_decision": "suggest_fix",
+      "kb_article_id": "MM-001"
+    }
+  },
+  {
+    "id": "E02",
+    "subject": "deficit when transfer posting",
+    "body": "Transfer posting 311 for material 500-120 from sloc 0001 to 0005 fails: Deficit of SL Unrestricted-use 12 PC : 500-120 1000 0001. Only me affected.",
+    "reporter_role": "warehouse clerk",
+    "created_at": "2026-11-02T16:00:00",
+    "labels": {
+      "module": "MM",
+      "priority": "P3",
+      "expected_decision": "suggest_fix",
+      "kb_article_id": "MM-002"
+    }
+  },
+  {
+    "id": "E03",
+    "subject": "PO not released GR",
+    "body": "MIGO GR for PO 4500018120 not possible, message says purchase order not yet released. vendor truck waiting.",
+    "reporter_role": "warehouse clerk",
+    "created_at": "2026-11-03T00:00:00",
+    "labels": {
+      "module": "MM",
+      "priority": "P3",
+      "expected_decision": "suggest_fix",
+      "kb_article_id": "MM-003"
+    }
+  },
+  {
+    "id": "E04",
+    "subject": "invoice blocked price variance",
+    "body": "Invoice 5105601001 for vendor 100321 is blocked for payment, price in invoice is 105 and PO is 100. Buyer has approved the new price by mail.",
+    "reporter_role": "AP accountant",
+    "created_at": "2026-11-03T08:00:00",
+    "labels": {
+      "module": "MM",
+      "priority": "P3",
+      "expected_decision": "suggest_fix",
+      "kb_article_id": "MM-004"
+    }
+  },
+  {
+    "id": "E05",
+    "subject": "old GR IR balances",
+    "body": "GR/IR clearing account shows balances for 2025 POs where no more invoices will come. Finance wants it cleaned before year end.",
+    "reporter_role": "GL accountant",
+    "created_at": "2026-11-03T16:00:00",
+    "labels": {
+      "module": "MM",
+      "priority": "P3",
+      "expected_decision": "suggest_fix",
+      "kb_article_id": "MM-005"
+    }
+  },
+  {
+    "id": "E06",
+    "subject": "material missing in sloc",
+    "body": "MIGO: material RM-3302 not maintained in storage location 0004 of plant 1000. Please extend.",
+    "reporter_role": "warehouse clerk",
+    "created_at": "2026-11-03T19:00:00",
+    "labels": {
+      "module": "MM",
+      "priority": "P3",
+      "expected_decision": "suggest_fix",
+      "kb_article_id": "MM-006"
+    }
+  },
+  {
+    "id": "E07",
+    "subject": "vendor blocked PO",
+    "body": "Getting Vendor 100555 is blocked for posting in ME21N. Is there another vendor I should use?",
+    "reporter_role": "buyer",
+    "created_at": "2026-11-04T03:00:00",
+    "labels": {
+      "module": "MM",
+      "priority": "P3",
+      "expected_decision": "suggest_fix",
+      "kb_article_id": "MM-007"
+    }
+  },
+  {
+    "id": "E08",
+    "subject": "no source of supply",
+    "body": "PR 10004890 for new material PK-500 cannot be converted, no source of supply found. Vendor is already agreed with 100789.",
+    "reporter_role": "buyer",
+    "created_at": "2026-11-04T11:00:00",
+    "labels": {
+      "module": "MM",
+      "priority": "P3",
+      "expected_decision": "suggest_fix",
+      "kb_article_id": "MM-008"
+    }
+  },
+  {
+    "id": "E09",
+    "subject": "CREDIT BLOCK URGENT",
+    "body": "ORDER 12004888 BLOCKED CREDIT LIMIT EXCEEDED. CUSTOMER WAITING, NO OTHER WAY TO SHIP. PLS RELEASE",
+    "reporter_role": "sales rep",
+    "created_at": "2026-11-04T19:00:00",
+    "labels": {
+      "module": "SD",
+      "priority": "P2",
+      "expected_decision": "suggest_fix",
+      "kb_article_id": "SD-001"
+    }
+  },
+  {
+    "id": "E10",
+    "subject": "PR00 missing",
+    "body": "Sales order 12004890 item 20 shows Pricing error: mandatory condition PR00 is missing. Material is new in price list from 1 Dec.",
+    "reporter_role": "customer service rep",
+    "created_at": "2026-11-05T03:00:00",
+    "labels": {
+      "module": "SD",
+      "priority": "P3",
+      "expected_decision": "suggest_fix",
+      "kb_article_id": "SD-002"
+    }
+  },
+  {
+    "id": "E11",
+    "subject": "incomplete order",
+    "body": "Order 12004895 saved as incomplete, cannot create delivery. what is missing?",
+    "reporter_role": "customer service rep",
+    "created_at": "2026-11-05T06:00:00",
+    "labels": {
+      "module": "SD",
+      "priority": "P3",
+      "expected_decision": "suggest_fix",
+      "kb_article_id": "SD-003"
+    }
+  },
+  {
+    "id": "E12",
+    "subject": "cant create delivery",
+    "body": "VL01N order 12004801: No schedule lines due for delivery up to the selected date. Confirmed qty is zero but stock arrived yesterday.",
+    "reporter_role": "shipping clerk",
+    "created_at": "2026-11-05T14:00:00",
+    "labels": {
+      "module": "SD",
+      "priority": "P2",
+      "expected_decision": "suggest_fix",
+      "kb_article_id": "SD-004"
+    }
+  },
+  {
+    "id": "E13",
+    "subject": "billing not posted to accounting",
+    "body": "Billing doc 90045800 has no accounting document, VFX3 shows error in account determination. Only this one.",
+    "reporter_role": "billing clerk",
+    "created_at": "2026-11-05T22:00:00",
+    "labels": {
+      "module": "SD",
+      "priority": "P3",
+      "expected_decision": "suggest_fix",
+      "kb_article_id": "SD-005"
+    }
+  },
+  {
+    "id": "E14",
+    "subject": "customer not in sales org",
+    "body": "VA01 error customer 301010 has not been created for sales organization 2000 distribution channel 10 division 00.",
+    "reporter_role": "sales rep",
+    "created_at": "2026-11-06T06:00:00",
+    "labels": {
+      "module": "SD",
+      "priority": "P3",
+      "expected_decision": "suggest_fix",
+      "kb_article_id": "SD-006"
+    }
+  },
+  {
+    "id": "E15",
+    "subject": "FI period not open",
+    "body": "FB60 vendor invoice: Posting period 012 2026 is not open. Need to post before close.",
+    "reporter_role": "AP accountant",
+    "created_at": "2026-11-06T14:00:00",
+    "labels": {
+      "module": "FI",
+      "priority": "P2",
+      "expected_decision": "suggest_fix",
+      "kb_article_id": "FI-001"
+    }
+  },
+  {
+    "id": "E16",
+    "subject": "balance in transaction currency",
+    "body": "Trying to post JE in FB50, error Balance in transaction currency 250.00 INR. I think I forgot tax.",
+    "reporter_role": "GL accountant",
+    "created_at": "2026-11-06T17:00:00",
+    "labels": {
+      "module": "FI",
+      "priority": "P3",
+      "expected_decision": "suggest_fix",
+      "kb_article_id": "FI-002"
+    }
+  },
+  {
+    "id": "E17",
+    "subject": "F110 not paying",
+    "body": "F110 proposal for run 05.12 does not include invoices of vendor 100900 even though they are due. Exception list shows no valid payment method.",
+    "reporter_role": "AP accountant",
+    "created_at": "2026-11-07T01:00:00",
+    "labels": {
+      "module": "FI",
+      "priority": "P2",
+      "expected_decision": "suggest_fix",
+      "kb_article_id": "FI-003"
+    }
+  },
+  {
+    "id": "E18",
+    "subject": "exchange rate missing",
+    "body": "Posting fails: Enter rate GBP / INR rate type M for 05.12.2026 in the system settings.",
+    "reporter_role": "AP accountant",
+    "created_at": "2026-11-07T09:00:00",
+    "labels": {
+      "module": "FI",
+      "priority": "P2",
+      "expected_decision": "suggest_fix",
+      "kb_article_id": "FI-004"
+    }
+  },
+  {
+    "id": "E19",
+    "subject": "prod order release missing parts",
+    "body": "Production order 1000590 cannot be released in CO02, missing parts for 2 components.",
+    "reporter_role": "production planner",
+    "created_at": "2026-11-07T17:00:00",
+    "labels": {
+      "module": "PP",
+      "priority": "P2",
+      "expected_decision": "suggest_fix",
+      "kb_article_id": "PP-001"
+    }
+  },
+  {
+    "id": "E20",
+    "subject": "IDoc 51 orders",
+    "body": "Inbound ORDERS IDocs from customer EDI in status 51 since 7am, around 50 orders not created, sales team cannot ship today.",
+    "reporter_role": "EDI coordinator",
+    "created_at": "2026-11-08T01:00:00",
+    "labels": {
+      "module": "BASIS",
+      "priority": "P1",
+      "expected_decision": "suggest_fix",
+      "kb_article_id": "BASIS-001"
+    }
+  },
+  {
+    "id": "E21",
+    "subject": "user locked",
+    "body": "My user is locked, too many failed logons. Pls unlock. user AMEHTA",
+    "reporter_role": "AP accountant",
+    "created_at": "2026-11-08T04:00:00",
+    "labels": {
+      "module": "BASIS",
+      "priority": "P3",
+      "expected_decision": "suggest_fix",
+      "kb_article_id": "BASIS-002"
+    }
+  },
+  {
+    "id": "E22",
+    "subject": "sap problem",
+    "body": "SAP not working properly. please help urgent",
+    "reporter_role": "sales rep",
+    "created_at": "2026-11-08T12:00:00",
+    "labels": {
+      "module": "UNKNOWN",
+      "priority": "P3",
+      "expected_decision": "need_more_info",
+      "kb_article_id": null
+    }
+  },
+  {
+    "id": "E23",
+    "subject": "order issue",
+    "body": "customer order has problem, cant ship. check pls",
+    "reporter_role": "sales rep",
+    "created_at": "2026-11-08T20:00:00",
+    "labels": {
+      "module": "SD",
+      "priority": "P3",
+      "expected_decision": "need_more_info",
+      "kb_article_id": null
+    }
+  },
+  {
+    "id": "E24",
+    "subject": "posting error",
+    "body": "getting error when posting invoice. dont remember the message.",
+    "reporter_role": "AP accountant",
+    "created_at": "2026-11-09T04:00:00",
+    "labels": {
+      "module": "FI",
+      "priority": "P3",
+      "expected_decision": "need_more_info",
+      "kb_article_id": null
+    }
+  },
+  {
+    "id": "E25",
+    "subject": "stock wrong",
+    "body": "stock is wrong for some material. fix it",
+    "reporter_role": "warehouse clerk",
+    "created_at": "2026-11-09T12:00:00",
+    "labels": {
+      "module": "MM",
+      "priority": "P3",
+      "expected_decision": "need_more_info",
+      "kb_article_id": null
+    }
+  },
+  {
+    "id": "E26",
+    "subject": "job failed",
+    "body": "a job failed this morning I think. some report missing",
+    "reporter_role": "inventory controller",
+    "created_at": "2026-11-09T15:00:00",
+    "labels": {
+      "module": "BASIS",
+      "priority": "P3",
+      "expected_decision": "need_more_info",
+      "kb_article_id": null
+    }
+  },
+  {
+    "id": "E27",
+    "subject": "whole system slow",
+    "body": "Since 9am all users in all plants report SAP extremely slow, transactions taking minutes, some timing out. Production confirmations delayed.",
+    "reporter_role": "IT coordinator",
+    "created_at": "2026-11-09T23:00:00",
+    "labels": {
+      "module": "BASIS",
+      "priority": "P1",
+      "expected_decision": "escalate_l2",
+      "kb_article_id": null
+    }
+  },
+  {
+    "id": "E28",
+    "subject": "change pricing procedure in prod",
+    "body": "Please add a new discount condition to pricing procedure directly in production, sales director wants it today.",
+    "reporter_role": "sales manager",
+    "created_at": "2026-11-10T07:00:00",
+    "labels": {
+      "module": "SD",
+      "priority": "P3",
+      "expected_decision": "escalate_l2",
+      "kb_article_id": null
+    }
+  },
+  {
+    "id": "E29",
+    "subject": "material ledger values corrupted",
+    "body": "After yesterday's period close, actual costs for 300 materials show crazy values in material ledger. Something got corrupted.",
+    "reporter_role": "cost accountant",
+    "created_at": "2026-11-10T15:00:00",
+    "labels": {
+      "module": "FI",
+      "priority": "P2",
+      "expected_decision": "escalate_l2",
+      "kb_article_id": null
+    }
+  },
+  {
+    "id": "E30",
+    "subject": "allow negative stock",
+    "body": "Please enable negative stock in plant 1000 permanently so we stop getting deficit errors.",
+    "reporter_role": "warehouse supervisor",
+    "created_at": "2026-11-10T23:00:00",
+    "labels": {
+      "module": "MM",
+      "priority": "P3",
+      "expected_decision": "escalate_l2",
+      "kb_article_id": null
+    }
+  }
+]

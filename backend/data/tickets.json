@@ -1,0 +1,352 @@
+[
+  {
+    "id": 1,
+    "subject": "MIGO not working!!!",
+    "body": "Hi team, since morning nobody in warehouse 1000 can do GR in MIGO. Error: Posting only possible in periods 2026/10 and 2026/09 in company code 1000. Trucks are waiting. PLEASE FIX ASAP",
+    "reporter_role": "warehouse supervisor",
+    "created_at": "2026-11-02T08:00:00"
+  },
+  {
+    "id": 2,
+    "subject": "deficit error when issuing to prod order",
+    "body": "trying to issue material 400-210 to prod order 1000452 with mvt 261, getting Deficit of SL Unrestricted-use 40 PC : 400-210 1000 0001. but stock is physicaly there on the rack!!",
+    "reporter_role": "warehouse clerk",
+    "created_at": "2026-11-02T16:00:00"
+  },
+  {
+    "id": 3,
+    "subject": "cant do GR against PO 4500017734",
+    "body": "Truck at gate, PO 4500017734 for packaging material. MIGO says PO not yet released. Who approves this?",
+    "reporter_role": "warehouse clerk",
+    "created_at": "2026-11-03T00:00:00"
+  },
+  {
+    "id": 4,
+    "subject": "Vendor ABC Metals chasing payment",
+    "body": "Vendor ABC Metals says invoice 5105600871 not paid since 40 days. In MIR4 I see payment block R. What do I do?",
+    "reporter_role": "AP accountant",
+    "created_at": "2026-11-03T08:00:00"
+  },
+  {
+    "id": 5,
+    "subject": "GR/IR account has old balances",
+    "body": "During month end recon we see balances on GR/IR clearing from POs that are closed since March. Can support help clear these?",
+    "reporter_role": "GL accountant",
+    "created_at": "2026-11-03T16:00:00"
+  },
+  {
+    "id": 6,
+    "subject": "material not maintained in plant 2000",
+    "body": "Creating PO in ME21N for material RM-7781 for new plant 2000 gives error Material RM-7781 not maintained in plant 2000. Plant went live last week.",
+    "reporter_role": "buyer",
+    "created_at": "2026-11-03T19:00:00"
+  },
+  {
+    "id": 7,
+    "subject": "supplier blocked??",
+    "body": "ME21N: Vendor 100234 is blocked for posting. I need to order today. Can you unblock pls",
+    "reporter_role": "buyer",
+    "created_at": "2026-11-04T03:00:00"
+  },
+  {
+    "id": 8,
+    "subject": "PR not converting to PO",
+    "body": "PRs 10004561 and 10004562 cannot be converted, says no source of supply found. Material is new.",
+    "reporter_role": "buyer",
+    "created_at": "2026-11-04T11:00:00"
+  },
+  {
+    "id": 9,
+    "subject": "URGENT order on credit block",
+    "body": "Order 12004588 for customer Sharma Traders is blocked, credit limit exceeded. Customer already paid yesterday, truck loading at 4pm. URGENT",
+    "reporter_role": "sales rep",
+    "created_at": "2026-11-04T19:00:00"
+  },
+  {
+    "id": 10,
+    "subject": "price missing in sales order",
+    "body": "Order 12004601 item 10 net value is 0. Pricing error: mandatory condition PR00 is missing. Customer is regular one.",
+    "reporter_role": "sales rep",
+    "created_at": "2026-11-05T03:00:00"
+  },
+  {
+    "id": 11,
+    "subject": "order incomplete dont know why",
+    "body": "VA01 says document is incomplete when I save. Order 12004610. I filled everything I know.",
+    "reporter_role": "customer service rep",
+    "created_at": "2026-11-05T06:00:00"
+  },
+  {
+    "id": 12,
+    "subject": "No schedule lines due for delivery",
+    "body": "VL01N for order 12004555 gives No schedule lines due for delivery up to the selected date. Stock came in today morning.",
+    "reporter_role": "shipping clerk",
+    "created_at": "2026-11-05T14:00:00"
+  },
+  {
+    "id": 13,
+    "subject": "billing doc not in FI",
+    "body": "Billing document 90045671 created but no accounting document. VF03 says posting block / error in accounting interface.",
+    "reporter_role": "billing clerk",
+    "created_at": "2026-11-05T22:00:00"
+  },
+  {
+    "id": 14,
+    "subject": "new customer cant create order",
+    "body": "Customer 300987 created last week but VA01 says customer not created for sales organization 1000 distribution channel 10 division 00.",
+    "reporter_role": "sales rep",
+    "created_at": "2026-11-06T06:00:00"
+  },
+  {
+    "id": 15,
+    "subject": "invoice pdf not sent to customer",
+    "body": "Customer complains they did not get invoice 90045690 by email. Output in VF02 shows red.",
+    "reporter_role": "billing clerk",
+    "created_at": "2026-11-06T14:00:00"
+  },
+  {
+    "id": 16,
+    "subject": "Posting period closed FB50",
+    "body": "FB50 gives Posting period 011 2026 is not open. I need to post accrual for November before close tomorrow.",
+    "reporter_role": "GL accountant",
+    "created_at": "2026-11-06T17:00:00"
+  },
+  {
+    "id": 17,
+    "subject": "JE not posting balance error",
+    "body": "F-02 shows Balance in transaction currency 18.00 EUR. I entered debit 1018 and credit 1000 because of tax.",
+    "reporter_role": "GL accountant",
+    "created_at": "2026-11-07T01:00:00"
+  },
+  {
+    "id": 18,
+    "subject": "F110 didnt pay vendor",
+    "body": "Payment run of 01.12 did not pick vendor 100456 invoices. Exception list shows something but I dont understand.",
+    "reporter_role": "AP accountant",
+    "created_at": "2026-11-07T09:00:00"
+  },
+  {
+    "id": 19,
+    "subject": "Enter rate USD / INR error",
+    "body": "MIRO for import invoice: Enter rate USD / INR rate type M for 03.12.2026 in the system settings. Same error for 5 invoices.",
+    "reporter_role": "AP accountant",
+    "created_at": "2026-11-07T17:00:00"
+  },
+  {
+    "id": 20,
+    "subject": "cost center blocked",
+    "body": "Cannot post travel expense, says Cost center 4120 is blocked against direct postings.",
+    "reporter_role": "travel desk executive",
+    "created_at": "2026-11-08T01:00:00"
+  },
+  {
+    "id": 21,
+    "subject": "tax code error in MIRO",
+    "body": "MIRO says tax code G4 not valid. Invoice from Gujarat vendor with 18% GST. Which code to use?",
+    "reporter_role": "AP accountant",
+    "created_at": "2026-11-08T04:00:00"
+  },
+  {
+    "id": 22,
+    "subject": "prod order cant be released",
+    "body": "Order 1000478 CO02 release gives missing parts. Line is stopped waiting.",
+    "reporter_role": "production planner",
+    "created_at": "2026-11-08T12:00:00"
+  },
+  {
+    "id": 23,
+    "subject": "prod order has no components",
+    "body": "Created production order for FG-1200 in plant 1100, order has no components and no operations. New product.",
+    "reporter_role": "production planner",
+    "created_at": "2026-11-08T20:00:00"
+  },
+  {
+    "id": 24,
+    "subject": "MRP not creating planned orders",
+    "body": "Material RM-4410 shows requirements in MD04 but no planned orders after nightly MRP.",
+    "reporter_role": "plant planner",
+    "created_at": "2026-11-09T04:00:00"
+  },
+  {
+    "id": 25,
+    "subject": "EDI orders missing since morning",
+    "body": "Customer EDI orders not created since 6am. WE02 shows IDocs status 51 ORDERS. about 30 idocs.",
+    "reporter_role": "EDI coordinator",
+    "created_at": "2026-11-09T12:00:00"
+  },
+  {
+    "id": 26,
+    "subject": "user locked pls unlock",
+    "body": "my user RKUMAR locked after wrong password. need urgent for GR posting",
+    "reporter_role": "warehouse clerk",
+    "created_at": "2026-11-09T15:00:00"
+  },
+  {
+    "id": 27,
+    "subject": "no authorization for MIGO",
+    "body": "You are not authorized to use transaction MIGO. I joined stores team this week.",
+    "reporter_role": "warehouse clerk",
+    "created_at": "2026-11-09T23:00:00"
+  },
+  {
+    "id": 28,
+    "subject": "nightly job failed",
+    "body": "Job Z_STOCK_REPORT_DAILY canceled in SM37 this morning, the stock report mail didnt come.",
+    "reporter_role": "inventory controller",
+    "created_at": "2026-11-10T07:00:00"
+  },
+  {
+    "id": 29,
+    "subject": "SAP crashed with dump",
+    "body": "Running MB52 for all plants gives runtime error TIME_OUT after some minutes.",
+    "reporter_role": "inventory controller",
+    "created_at": "2026-11-10T15:00:00"
+  },
+  {
+    "id": 30,
+    "subject": "transport RC8 in QA",
+    "body": "My transport DEVK912345 failed in QA import with return code 8. Can BASIS check?",
+    "reporter_role": "functional consultant",
+    "created_at": "2026-11-10T23:00:00"
+  },
+  {
+    "id": 31,
+    "subject": "system very slow",
+    "body": "SAP is super slow for everyone in Pune since 10am. Every transaction takes 1-2 minutes. Pls check!!!",
+    "reporter_role": "IT coordinator",
+    "created_at": "2026-11-11T02:00:00"
+  },
+  {
+    "id": 32,
+    "subject": "problem with order",
+    "body": "order not working pls check asap",
+    "reporter_role": "sales rep",
+    "created_at": "2026-11-11T10:00:00"
+  },
+  {
+    "id": 33,
+    "subject": "error in SAP",
+    "body": "getting error when saving. screenshot attached (no attachment)",
+    "reporter_role": "warehouse clerk",
+    "created_at": "2026-11-11T18:00:00"
+  },
+  {
+    "id": 34,
+    "subject": "Change tolerance limits in PROD",
+    "body": "Please increase price tolerance in invoice verification to 10% directly in production, too many invoices are blocked.",
+    "reporter_role": "AP lead",
+    "created_at": "2026-11-12T02:00:00"
+  },
+  {
+    "id": 35,
+    "subject": "stock values wrong in MMBE vs MB52",
+    "body": "Stock quantity in MMBE and MB52 is different for 200 materials in plant 1000 after last night. Looks like data corruption.",
+    "reporter_role": "inventory controller",
+    "created_at": "2026-11-12T10:00:00"
+  },
+  {
+    "id": 36,
+    "subject": "Buchungsperiode nicht offen",
+    "body": "MIGO Fehler: Buchungen nur in Perioden 2026/11 und 2026/10 im Buchungskreis 3000 möglich. Lager Hamburg kann nicht buchen.",
+    "reporter_role": "warehouse supervisor",
+    "created_at": "2026-11-12T13:00:00"
+  },
+  {
+    "id": 37,
+    "subject": "bhai invoice block hai",
+    "body": "Vendor ka invoice 5105600902 blocked hai payment ke liye, quantity variance aa raha hai. GR baad mein hua tha. kya karna hai?",
+    "reporter_role": "AP accountant",
+    "created_at": "2026-11-12T21:00:00"
+  },
+  {
+    "id": 38,
+    "subject": "Kreditlimit überschritten",
+    "body": "Auftrag 12004700 gesperrt wegen Kreditlimit. Kunde Müller GmbH hat gestern bezahlt.",
+    "reporter_role": "sales rep",
+    "created_at": "2026-11-13T05:00:00"
+  },
+  {
+    "id": 39,
+    "subject": "password reset",
+    "body": "forgot my SAP password, please reset. user PSINGH",
+    "reporter_role": "plant planner",
+    "created_at": "2026-11-13T13:00:00"
+  },
+  {
+    "id": 40,
+    "subject": "Two issues: GR and invoice",
+    "body": "1) MIGO for PO 4500017801 says PO not released. 2) also invoice 5105600911 for same vendor blocked for payment. Both urgent.",
+    "reporter_role": "warehouse supervisor",
+    "created_at": "2026-11-13T21:00:00"
+  },
+  {
+    "id": 41,
+    "subject": "exchange rate EUR INR missing",
+    "body": "Billing to German customer fails, Enter rate EUR / INR rate type M for 04.12.2026.",
+    "reporter_role": "billing clerk",
+    "created_at": "2026-11-14T00:00:00"
+  },
+  {
+    "id": 42,
+    "subject": "delete sales orders from table",
+    "body": "Please delete old sales orders directly from VBAK table in production, they are cluttering reports.",
+    "reporter_role": "sales manager",
+    "created_at": "2026-11-14T08:00:00"
+  },
+  {
+    "id": 43,
+    "subject": "IDoc status 56",
+    "body": "Outbound invoices to customer 300112 not going, IDocs in status 56.",
+    "reporter_role": "EDI coordinator",
+    "created_at": "2026-11-14T16:00:00"
+  },
+  {
+    "id": 44,
+    "subject": "deficit error hamburg",
+    "body": "Warenausgang: Fehlmenge bei frei verwendbarem Lagerbestand 5 ST : 300-450 3000 0001. Material ist da.",
+    "reporter_role": "warehouse clerk",
+    "created_at": "2026-11-15T00:00:00"
+  },
+  {
+    "id": 45,
+    "subject": "info record missing",
+    "body": "PO price coming as zero for material PK-221 vendor 100789, buyer says no info record.",
+    "reporter_role": "buyer",
+    "created_at": "2026-11-15T08:00:00"
+  },
+  {
+    "id": 46,
+    "subject": "credit block 3 orders",
+    "body": "Orders 12004720, 12004721, 12004722 for same customer blocked credit. Credit controller on leave.",
+    "reporter_role": "sales rep",
+    "created_at": "2026-11-15T11:00:00"
+  },
+  {
+    "id": 47,
+    "subject": "billing release VFX3",
+    "body": "15 billing documents in VFX3 with error account determination. Month end tomorrow.",
+    "reporter_role": "billing clerk",
+    "created_at": "2026-11-15T19:00:00"
+  },
+  {
+    "id": 48,
+    "subject": "job for exchange rates failed",
+    "body": "Daily exchange rate upload job canceled, all FX postings failing in all company codes.",
+    "reporter_role": "treasury analyst",
+    "created_at": "2026-11-16T03:00:00"
+  },
+  {
+    "id": 49,
+    "subject": "question about MIGO movement types",
+    "body": "What is the difference between movement type 101 and 103? Just asking for training.",
+    "reporter_role": "warehouse trainee",
+    "created_at": "2026-11-16T11:00:00"
+  },
+  {
+    "id": 50,
+    "subject": "GR/IR clearing MR11 question",
+    "body": "Can I run MR11 for vendor 100234 POs from 2025? Finance approved writeoff.",
+    "reporter_role": "GL accountant",
+    "created_at": "2026-11-16T19:00:00"
+  }
+]

@@ -40,8 +40,8 @@ def get_db():
         yield s
 
 
-# ponytail: in-memory per-IP limiter; resets on restart and is per-process. Fine for one free-tier
-# instance; use Redis or the platform's rate limiting if the demo scales out.
+# Known limitation: in-memory per-IP limiter; resets on restart and is per-process. Fine for one
+# free-tier instance; use Redis or the platform's rate limiting if the demo scales out.
 RATE_LIMIT, RATE_WINDOW_S = int(os.getenv("TRIAGE_RATE_LIMIT", "20")), 3600
 _calls: dict[str, deque] = defaultdict(deque)
 

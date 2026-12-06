@@ -21,7 +21,11 @@ ERP support is expensive, and a large share of L1/L2 work in an SAP AMS team is 
 - **Learns from corrections.** Approved and edited triages are retrieved as examples for similar new tickets, and the UI shows "Informed by N past tickets reviewed by consultants".
 - **Measures itself.** It has a labeled eval set with module/priority/decision accuracy, escalation recall, citation accuracy, latency and cost, plus an ops dashboard (acceptance rate, edit/reject rate, decision mix, estimated time saved).
 
-_TODO: screenshots (inbox, ticket view, evals)_
+| Ticket triage with cited KB article and fix steps | Escalation on a risky production change |
+|---|---|
+| ![Ticket view](docs/screenshots/ticket.png) | ![Escalation](docs/screenshots/escalation.png) |
+| **Inbox** (including German and Hinglish tickets) | **Eval results** with confusion matrices and every failure listed |
+| ![Inbox](docs/screenshots/inbox.png) | ![Evals](docs/screenshots/evals.png) |
 
 ## Architecture
 
@@ -139,7 +143,7 @@ set -a && source .env && set +a
 python -c "from google import genai; c = genai.Client(); [print(m.name) for m in c.models.list()]"
 python -m app.seed             # loads 50 demo tickets (idempotent)
 uvicorn app.main:app --reload  # http://localhost:8000/docs
-pytest -q                      # 18 tests, LLM mocked, no API calls
+pytest -q                      # 20 tests, LLM mocked, no API calls (also run by GitHub Actions CI)
 ```
 
 **Frontend** (Node 20+):

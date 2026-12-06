@@ -126,7 +126,9 @@ def get_ticket(ticket_id: int, s: Session = Depends(get_db)):
 
 @app.post("/api/tickets/{ticket_id}/triage", dependencies=[Depends(rate_limit)])
 def triage_ticket(ticket_id: int, s: Session = Depends(get_db)):
-    tr = triage_and_store(load_ticket(s, ticket_id), s)
+    if not os.getenv("ANTHROPIC_API_KEY"):
+        raise HTTPException(503, "LLM not configured: set ANTHROPIC_API_KEY on the backend.")
+    tr =triage_and_store(load_ticket(s, ticket_id), s)
     return triage_dict(tr)
 
 

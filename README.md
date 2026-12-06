@@ -1,0 +1,154 @@
+# SAP Incident Triage Copilot
+
+An AI copilot that triages messy SAP support tickets, grounds every fix in a known-error knowledge base, escalates when it is unsure, and keeps a consultant in control. Every correction a consultant makes is reused on the next similar ticket.
+
+**Live demo:** _TODO: Vercel URL_ · **Video (2 min):** _TODO: Loom URL_ · All data is synthetic.
+
+> The backend runs on Render's free tier and sleeps when idle. The first request can take 30–60 seconds to wake it up.
+
+---
+
+## The problem
+
+ERP support is expensive, and a large share of L1/L2 work in an SAP AMS team is repetitive triage. Someone reads a vague ticket, works out the module and the urgency, recognises a known error ("posting period not open", "credit block", "IDoc status 51"), finds the right T-codes, and writes the same reply for the hundredth time. It is slow, it depends on who is on shift, and lessons learned stay in people's heads.
+
+## What it does
+
+- **Triages a raw ticket** into module (MM/SD/FI/PP/BASIS), priority (P1–P4 with a reason), category, root-cause hypothesis, numbered fix steps with T-codes, and a draft reply to the user.
+- **Grounds its answer** in 30 known-error articles retrieved with BM25, and cites the ones it used. It may not invent T-codes or steps the articles don't support.
+- **Escalates instead of guessing.** It returns `need_more_info` for vague tickets and `escalate_l2` for out-of-scope or risky requests (config changes in production, data corruption, system-wide performance). Guardrails in code enforce this.
+- **Human in the loop.** A consultant approves, edits or rejects every result, and the full review history is kept.
+- **Learns from corrections.** Approved and edited triages are retrieved as examples for similar new tickets, and the UI shows "Informed by N past tickets reviewed by consultants".
+- **Measures itself.** It has a labeled eval set with module/priority/decision accuracy, escalation recall, citation accuracy, latency and cost, plus an ops dashboard (acceptance rate, edit/reject rate, decision mix, estimated time saved).
+
+_TODO: screenshots (inbox, ticket view, evals)_
+
+## Architecture
+
+```mermaid
+flowchart LR
+    T[Ticket] --> R1[BM25 over KB<br/>top-3 articles]
+    T --> R2[BM25 over reviewed tickets<br/>top-2 examples]
+    R1 --> P[Prompt: rules + KB + approved examples]
+    R2 --> P
+    P --> L[Claude<br/>structured output<br/>Pydantic schema]
+    L --> V{Valid?}
+    V -- no, retry once --> L
+    V -- still no --> E[Safe escalate_l2]
+    V -- yes --> G[Guardrails in code<br/>KB score threshold<br/>confidence floor<br/>drop uncited KB ids]
+    G --> H[Consultant review<br/>approve / edit / reject]
+    H -- approved & edited results --> R2
+```
+
+| Layer | Tech |
+|---|---|
+| Backend | Python, FastAPI, SQLAlchemy 2, Pydantic v2, `anthropic` SDK, `rank_bm25` |
+| Frontend | Next.js (App Router), TypeScript strict, Tailwind |
+| Data | SQLite locally, Neon Postgres in production |
+| Hosting | Render (API) + Vercel (UI) |
+
+## Design decisions and tradeoffs
+
+**BM25, not embeddings.** The corpus is 30 articles, and the strongest signals in SAP tickets are exact tokens: T-codes (`MIGO`, `VKM1`), message numbers (`M7021`), and pasted error text ("Deficit of SL Unrestricted-use"). Keyword search matches these exactly, while embeddings tend to blur them. It needs no vector DB and no embedding calls. On the eval set, the correct article is the **top-1 BM25 hit for 21 of 21** tickets that have one. At thousands of articles, or with more free-text tickets, the next step is hybrid search (BM25 + embeddings with reciprocal-rank fusion).
+
+**Structured outputs instead of parsing text.** The model returns a JSON object constrained to the `TriageOutput` Pydantic schema (`messages.parse`). It is still validated in code because the API schema can't express numeric bounds such as `0 ≤ confidence ≤ 1`. On a validation failure the engine retries once with the error message, and if that fails it returns a safe `escalate_l2` result. A ticket is never lost and never gets a half-parsed answer.
+
+**Guardrails live in code, not only in the prompt.** Prompts are suggestions; code is a guarantee. After the model answers:
+- If the best KB match scores below `KB_MATCH_THRESHOLD` (12.0 raw BM25), the model may not `suggest_fix`. The threshold sits in the gap observed on the eval set: real matches scored ≥ 19, vague or out-of-scope tickets mostly 6–12.
+- If confidence is below 0.6, it may not `suggest_fix`.
+- If it cites no retrieved article, it may not `suggest_fix`.
+- KB ids it cites that were not retrieved are dropped.
+- `need_more_info` is left alone. A vague ticket naturally has a weak match, and asking for details is the right next step.
+
+**Human in the loop by default.** In a customer's production SAP system a wrong fix costs more than a slow one. The copilot drafts and a consultant decides. The system never touches SAP. Reviews are also the training signal: edits become few-shot examples, and rejections remove a ticket from the example pool.
+
+**Cost control on a public demo.** A small, fast model (`claude-haiku-5-5`, set by `LLM_MODEL`) runs at low effort, since triage is closer to classification than open-ended reasoning. There's a per-IP rate limit on the triage endpoint, and token usage is stored for every call so cost shows up on the dashboard.
+
+## Evaluation
+
+`backend/data/eval_set.json` has 30 hand-labeled tickets, distinct from the demo inbox: 21 that match a KB article, 5 too vague to act on, 4 out-of-scope or risky. They include typos, ALL CAPS, German and Hinglish text, and multi-issue tickets. The eval runs fresh, without reviewed examples, so results are reproducible.
+
+```bash
+cd backend && python -m evals.run_evals
+```
+
+| Metric | Result |
+|---|---|
+| Module accuracy | _TODO_ |
+| Priority exact / within one level | _TODO_ |
+| Decision accuracy | _TODO_ |
+| Escalation recall | _TODO_ |
+| Citation accuracy | _TODO_ |
+| Avg latency / cost per run | _TODO_ |
+
+_TODO: one before/after improvement, e.g. "decision accuracy went from X% to Y% after Z", and one honest failure._
+
+**Limitations.** 30 synthetic tickets is a regression check, not a benchmark. I wrote the labels, the tickets and the KB myself, so the set is easier and cleaner than real customer data. Priority is the most subjective label. The retrieval threshold was tuned on this same set, so it may be optimistic.
+
+## Rollout runbook: piloting with a customer AMS team
+
+_TODO: rewrite in your own words. Draft:_
+
+1. **Week 0, scope and data.** Pick one or two modules with high ticket volume and well-known errors (often MM and SD). Export 3–6 months of closed tickets with resolutions. Turn the top recurring resolutions into KB articles together with the customer's senior consultants, who sign off on each one.
+2. **Weeks 1–2, shadow mode.** The copilot triages every incoming ticket, but consultants work exactly as before and only see its output beside the ticket. Nothing reaches end users. Measure acceptance rate, edit rate, and escalation recall against what consultants actually did.
+3. **Go/no-go gate.** Expand only if acceptance ≥ 70% on the pilot modules and there are zero unsafe suggestions (a fix where the right answer was escalate). Review every rejection reason weekly and turn recurring ones into KB fixes or prompt rules.
+4. **Weeks 3–6, assisted mode.** Consultants send the drafted reply after approving or editing it. Track time to first response and SLA breaches against the shadow-mode baseline.
+5. **Expand by module.** Add one module at a time, each with its own KB review and shadow period. BASIS and FI period-close topics come later because they are more sensitive.
+6. **Ongoing.** A monthly KB review. The dashboard goes to the AMS lead, and rejected tickets feed the KB backlog.
+
+## What I'd build next with real customer data
+
+_TODO: rewrite in your own words. Draft:_
+
+- **ServiceNow / Jira integration:** pull tickets via API or webhook, write the triage back as a work note, and set assignment group and priority fields.
+- **Read-only SAP lookups:** with the customer's approval, check facts instead of guessing (is the MM period open, does the PO have a release strategy, what does the IDoc status record say) via read-only RFC/OData calls.
+- **Per-customer KB and config:** each AMS client has its own custom objects, Z-transactions and processes.
+- **Multilingual tickets:** proper handling for German, Hindi and mixed-language tickets, with replies in the user's language.
+- **Better retrieval at scale:** hybrid BM25 + embeddings, and indexing resolved tickets, not only curated articles.
+- **SLA awareness:** priority suggestions tied to contract SLAs, and alerts on likely P1s.
+
+## Built with Claude Code
+
+_TODO: an honest note in your own words, e.g. which parts Claude Code generated, what you reviewed and changed, which SAP details you checked by hand, and where you disagreed with it._
+
+## Run locally
+
+**Backend** (Python 3.11+):
+
+```bash
+cd backend
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp ../.env.example .env        # then set ANTHROPIC_API_KEY
+set -a && source .env && set +a
+python -m app.seed             # loads 50 demo tickets (idempotent)
+uvicorn app.main:app --reload  # http://localhost:8000/docs
+pytest -q                      # 15 tests, LLM mocked, no API calls
+```
+
+**Frontend** (Node 20+):
+
+```bash
+cd frontend
+npm install
+cp .env.example .env.local     # NEXT_PUBLIC_API_URL=http://localhost:8000
+npm run dev                    # http://localhost:3000
+```
+
+## Deployment
+
+| Where | Variable | Value |
+|---|---|---|
+| Render (backend) | `ANTHROPIC_API_KEY` | your key (set a spending limit in the console) |
+| | `LLM_MODEL` | `claude-haiku-5-5` (or `claude-sonnet-5-5` for the final demo) |
+| | `DATABASE_URL` | Neon connection string (`postgresql://...`; the app adds the psycopg driver) |
+| | `FRONTEND_URL` | your Vercel URL, for CORS |
+| | `TRIAGE_RATE_LIMIT` | optional, triage calls per IP per hour (default 20) |
+| Vercel (frontend) | `NEXT_PUBLIC_API_URL` | your Render URL |
+
+1. Create a Neon project and copy the connection string.
+2. On Render: **New > Blueprint**, point it at this repo (uses `render.yaml`), then fill in the env vars above. Tables are created on startup and the seed runs on every start (it skips if tickets exist).
+3. On Vercel: import the repo, set **Root Directory** to `frontend`, and set `NEXT_PUBLIC_API_URL`.
+4. Set `FRONTEND_URL` on Render to the Vercel URL and redeploy.
+5. To show eval results on the live site, run the evals locally and commit `backend/evals/results/latest.json`.
+6. Check that no key ever landed in git: `git log -p | grep sk-ant` should print nothing.

@@ -2,7 +2,7 @@
 
 An AI copilot that triages messy SAP support tickets, grounds every fix in a known-error knowledge base, escalates when it is unsure, and keeps a consultant in control. Every correction a consultant makes is reused on the next similar ticket.
 
-**Live demo:** _TODO: Vercel URL_ · **Video (2 min):** _TODO: Loom URL_ · All data is synthetic.
+**Live demo:** [sap-triage-copilot.vercel.app](https://sap-triage-copilot.vercel.app) · **Video (2 min):** _TODO: Loom URL_ · All data is synthetic.
 
 > The backend runs on Render's free tier and sleeps when idle. The first request can take 30–60 seconds to wake it up.
 

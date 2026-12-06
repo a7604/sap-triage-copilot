@@ -4,6 +4,9 @@ import os
 import time
 
 import anthropic
+from google import genai
+from google.genai import errors as genai_errors
+from google.genai import types as genai_types
 from pydantic import ValidationError
 
 from .retrieval import retrieve_kb, retrieve_similar_reviewed
@@ -17,11 +20,32 @@ KB_MATCH_THRESHOLD = 12.0
 MIN_CONFIDENCE = 0.6
 
 # USD per million tokens (input, output), for the cost estimate in evals and the dashboard.
+# Models not listed (e.g. Gemini on the free tier) count as $0.
 PRICING = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.00, 10.00), "claude-opus-5-5": (4.00, 20.00)}
+
+# LLM_PROVIDER picks the backend: "anthropic" (default) or "gemini". The provider only matters inside
+# call_llm(); retrieval, prompt, validation and guardrails are identical for both.
+SERVICE_ERRORS = (anthropic.APIError, genai_errors.APIError)
+
+
+def provider() -> str:
+    return os.getenv("LLM_PROVIDER", "anthropic").lower()
 
 
 def model_name() -> str:
-    return os.getenv("LLM_MODEL", "claude-haiku-5-5")
+    # No Gemini default: free-tier model names and quotas change often, so pick one in AI Studio.
+    return os.getenv("LLM_MODEL", "claude-haiku-5-5" if provider() == "anthropic" else "")
+
+
+def config_error() -> str | None:
+    """Why triage can't run with the current env, or None if it can."""
+    if provider() == "anthropic":
+        return None if os.getenv("ANTHROPIC_API_KEY") else "set ANTHROPIC_API_KEY"
+    if provider() == "gemini":
+        if not (os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")):
+            return "set GEMINI_API_KEY"
+        return None if model_name() else "set LLM_MODEL to a Gemini model available on your tier (see AI Studio)"
+    return f"unknown LLM_PROVIDER '{provider()}' (use anthropic or gemini)"
 
 
 def cost_usd(model: str, input_tokens: int, output_tokens: int) -> float:
@@ -76,10 +100,39 @@ def build_user_message(ticket: dict, kb: list[dict], examples: list[dict]) -> st
     return "\n\n".join(parts)
 
 
-def call_llm(system: str, user: str, client: anthropic.Anthropic | None = None) -> tuple[TriageOutput, int, int]:
-    """One structured-output call. Raises ValueError / ValidationError on unusable output.
+def call_llm(system: str, user: str, client=None) -> tuple[TriageOutput, int, int]:
+    """One structured-output call to the configured provider. Returns (output, input_tokens, output_tokens).
+    Raises ValueError / ValidationError on unusable output, SERVICE_ERRORS on API failures."""
+    return call_gemini(system, user) if provider() == "gemini" else call_anthropic(system, user, client)
 
-    We use structured outputs (messages.parse with a Pydantic model) rather than a forced tool call:
+
+_gemini_client: genai.Client | None = None
+
+
+def call_gemini(system: str, user: str) -> tuple[TriageOutput, int, int]:
+    global _gemini_client
+    if _gemini_client is None:
+        # Free-tier quotas are per minute; retry 429/503 with exponential backoff instead of failing the ticket.
+        _gemini_client = genai.Client(http_options=genai_types.HttpOptions(
+            retry_options=genai_types.HttpRetryOptions(attempts=5, initial_delay=5, max_delay=60, http_status_codes=[429, 503])))
+    resp = _gemini_client.models.generate_content(
+        model=model_name(),
+        contents=user,
+        config=genai_types.GenerateContentConfig(
+            system_instruction=system,
+            response_mime_type="application/json",
+            response_json_schema=TriageOutput.model_json_schema(),  # constrain output to the same schema as Claude
+        ),
+    )
+    if not resp.text:
+        raise ValueError("empty response from Gemini (possibly blocked by safety filters)")
+    out = TriageOutput.model_validate_json(resp.text)
+    usage = resp.usage_metadata
+    return out, (usage.prompt_token_count or 0) if usage else 0, (usage.candidates_token_count or 0) if usage else 0
+
+
+def call_anthropic(system: str, user: str, client: anthropic.Anthropic | None = None) -> tuple[TriageOutput, int, int]:
+    """We use structured outputs (messages.parse with a Pydantic model) rather than a forced tool call:
     the API constrains decoding to the schema, and forced tool_choice is rejected by newer models.
     """
     client = client or anthropic.Anthropic()
@@ -139,6 +192,7 @@ def run_triage(ticket: dict, session=None, use_examples: bool = True, client=Non
 
     start = time.perf_counter()
     in_tok = out_tok = 0
+    error = None  # set when we fell back to safe_escalation, so evals can tell failures from real escalations
     try:
         out, in_tok, out_tok = call_llm(SYSTEM_PROMPT, user, client)
     except (ValidationError, ValueError) as e:
@@ -147,13 +201,18 @@ def run_triage(ticket: dict, session=None, use_examples: bool = True, client=Non
             out, i2, o2 = call_llm(SYSTEM_PROMPT, f"{user}\n\nYour previous answer was invalid: {str(e)[:500]}. Return a valid answer.", client)
             in_tok, out_tok = in_tok + i2, out_tok + o2
         except (ValidationError, ValueError) as e2:
+            error = f"invalid output twice: {str(e2)[:200]}"
             out = safe_escalation(f"Automatic triage returned invalid output twice: {str(e2)[:200]}")
-    except anthropic.APIError as e:
+        except SERVICE_ERRORS as e2:
+            error = f"{type(e2).__name__}: {str(e2)[:200]}"
+            out = safe_escalation(f"LLM service error: {type(e2).__name__}")
+    except SERVICE_ERRORS as e:
+        error = f"{type(e).__name__}: {str(e)[:200]}"
         out = safe_escalation(f"LLM service error: {type(e).__name__}")
     latency_ms = int((time.perf_counter() - start) * 1000)
 
     out = apply_guardrails(out, kb)
-    return {"output": out, "kb": kb, "examples": examples, "latency_ms": latency_ms,
+    return {"output": out, "kb": kb, "examples": examples, "latency_ms": latency_ms, "error": error,
             "input_tokens": in_tok, "output_tokens": out_tok, "model": model_name()}
 
 

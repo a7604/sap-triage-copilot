@@ -14,7 +14,7 @@ from .db import Review, SessionLocal, Ticket, TriageResult, init_db
 from .metrics import compute_metrics
 from .retrieval import get_article, load_kb
 from .schemas import ReviewIn, TicketIn
-from .triage import triage_and_store
+from .triage import config_error, triage_and_store
 
 EVAL_RESULTS = Path(__file__).resolve().parent.parent / "evals" / "results" / "latest.json"
 
@@ -126,8 +126,8 @@ def get_ticket(ticket_id: int, s: Session = Depends(get_db)):
 
 @app.post("/api/tickets/{ticket_id}/triage", dependencies=[Depends(rate_limit)])
 def triage_ticket(ticket_id: int, s: Session = Depends(get_db)):
-    if not os.getenv("ANTHROPIC_API_KEY"):
-        raise HTTPException(503, "LLM not configured: set ANTHROPIC_API_KEY on the backend.")
+    if err := config_error():
+        raise HTTPException(503, f"LLM not configured: {err} on the backend.")
     tr =triage_and_store(load_ticket(s, ticket_id), s)
     return triage_dict(tr)
 

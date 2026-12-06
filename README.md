@@ -31,7 +31,7 @@ flowchart LR
     T --> R2[BM25 over reviewed tickets<br/>top-2 examples]
     R1 --> P[Prompt: rules + KB + approved examples]
     R2 --> P
-    P --> L[Claude<br/>structured output<br/>Pydantic schema]
+    P --> L[LLM: Gemini or Claude<br/>structured output<br/>Pydantic schema]
     L --> V{Valid?}
     V -- no, retry once --> L
     V -- still no --> E[Safe escalate_l2]
@@ -42,7 +42,8 @@ flowchart LR
 
 | Layer | Tech |
 |---|---|
-| Backend | Python, FastAPI, SQLAlchemy 2, Pydantic v2, `anthropic` SDK, `rank_bm25` |
+| Backend | Python, FastAPI, SQLAlchemy 2, Pydantic v2, `rank_bm25` |
+| LLM | Gemini (free tier, `google-genai`) or Claude (`anthropic`), chosen by `LLM_PROVIDER` |
 | Frontend | Next.js (App Router), TypeScript strict, Tailwind |
 | Data | SQLite locally, Neon Postgres in production |
 | Hosting | Render (API) + Vercel (UI) |
@@ -51,7 +52,9 @@ flowchart LR
 
 **BM25, not embeddings.** The corpus is 30 articles, and the strongest signals in SAP tickets are exact tokens: T-codes (`MIGO`, `VKM1`), message numbers (`M7021`), and pasted error text ("Deficit of SL Unrestricted-use"). Keyword search matches these exactly, while embeddings tend to blur them. It needs no vector DB and no embedding calls. On the eval set, the correct article is the **top-1 BM25 hit for 21 of 21** tickets that have one. At thousands of articles, or with more free-text tickets, the next step is hybrid search (BM25 + embeddings with reciprocal-rank fusion).
 
-**Structured outputs instead of parsing text.** The model returns a JSON object constrained to the `TriageOutput` Pydantic schema (`messages.parse`). It is still validated in code because the API schema can't express numeric bounds such as `0 ≤ confidence ≤ 1`. On a validation failure the engine retries once with the error message, and if that fails it returns a safe `escalate_l2` result. A ticket is never lost and never gets a half-parsed answer.
+**The provider sits behind one function.** `call_llm()` in `triage.py` is the only code that knows which LLM is used. Retrieval, prompt, validation, guardrails and evals are shared, so switching between Gemini and Claude is one env var, and the eval set tells you which one does better. The demo runs on Gemini's free tier. Free-tier quotas are small, so the client retries 429s with backoff, and the eval runner calls one ticket at a time and reports failed calls separately instead of scoring them as escalations.
+
+**Structured outputs instead of parsing text.** The model returns a JSON object constrained to the `TriageOutput` Pydantic schema (Claude: `messages.parse`; Gemini: `response_json_schema`). It is still validated in code because the API schema can't express numeric bounds such as `0 ≤ confidence ≤ 1`. On a validation failure the engine retries once with the error message, and if that fails it returns a safe `escalate_l2` result. A ticket is never lost and never gets a half-parsed answer.
 
 **Guardrails live in code, not only in the prompt.** Prompts are suggestions; code is a guarantee. After the model answers:
 - If the best KB match scores below `KB_MATCH_THRESHOLD` (12.0 raw BM25), the model may not `suggest_fix`. The threshold sits in the gap observed on the eval set: real matches scored ≥ 19, vague or out-of-scope tickets mostly 6–12.
@@ -62,7 +65,7 @@ flowchart LR
 
 **Human in the loop by default.** In a customer's production SAP system a wrong fix costs more than a slow one. The copilot drafts and a consultant decides. The system never touches SAP. Reviews are also the training signal: edits become few-shot examples, and rejections remove a ticket from the example pool.
 
-**Cost control on a public demo.** A small, fast model (`claude-haiku-5-5`, set by `LLM_MODEL`) runs at low effort, since triage is closer to classification than open-ended reasoning. There's a per-IP rate limit on the triage endpoint, and token usage is stored for every call so cost shows up on the dashboard.
+**Cost control on a public demo.** It uses a small, fast model (a Gemini Flash/Flash-Lite model on the free tier, or `claude-haiku-5-5` at low effort), since triage is closer to classification than open-ended reasoning. There's a per-IP rate limit on the triage endpoint, and token usage is stored for every call so cost shows up on the dashboard.
 
 ## Evaluation
 
@@ -119,11 +122,13 @@ _TODO: an honest note in your own words, e.g. which parts Claude Code generated,
 cd backend
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp ../.env.example .env        # then set ANTHROPIC_API_KEY
+cp ../.env.example .env        # then set GEMINI_API_KEY and LLM_MODEL (or switch to anthropic)
 set -a && source .env && set +a
+# list the Gemini models your key can use, then put one in LLM_MODEL (prefer a Flash or Flash-Lite model):
+python -c "from google import genai; [print(m.name) for m in genai.Client().models.list()]"
 python -m app.seed             # loads 50 demo tickets (idempotent)
 uvicorn app.main:app --reload  # http://localhost:8000/docs
-pytest -q                      # 15 tests, LLM mocked, no API calls
+pytest -q                      # 18 tests, LLM mocked, no API calls
 ```
 
 **Frontend** (Node 20+):
@@ -139,8 +144,9 @@ npm run dev                    # http://localhost:3000
 
 | Where | Variable | Value |
 |---|---|---|
-| Render (backend) | `ANTHROPIC_API_KEY` | your key (set a spending limit in the console) |
-| | `LLM_MODEL` | `claude-haiku-5-5` (or `claude-sonnet-5-5` for the final demo) |
+| Render (backend) | `LLM_PROVIDER` | `gemini` (or `anthropic`) |
+| | `GEMINI_API_KEY` | key from Google AI Studio (free tier, no card) |
+| | `LLM_MODEL` | a Gemini model your tier allows, e.g. a Flash-Lite model (or `claude-haiku-5-5` with `ANTHROPIC_API_KEY`) |
 | | `DATABASE_URL` | Neon connection string (`postgresql://...`; the app adds the psycopg driver) |
 | | `FRONTEND_URL` | your Vercel URL, for CORS |
 | | `TRIAGE_RATE_LIMIT` | optional, triage calls per IP per hour (default 20) |
@@ -151,4 +157,4 @@ npm run dev                    # http://localhost:3000
 3. On Vercel: import the repo, set **Root Directory** to `frontend`, and set `NEXT_PUBLIC_API_URL`.
 4. Set `FRONTEND_URL` on Render to the Vercel URL and redeploy.
 5. To show eval results on the live site, run the evals locally and commit `backend/evals/results/latest.json`.
-6. Check that no key ever landed in git: `git log -p | grep sk-ant` should print nothing.
+6. Check that no key ever landed in git: `git log -p | grep -E "sk-ant|AIza"` should print nothing.

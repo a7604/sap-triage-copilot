@@ -11,9 +11,11 @@ services:
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.8
+      - key: LLM_PROVIDER
+        value: gemini
       - key: LLM_MODEL
-        value: claude-haiku-5-5
-      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
         sync: false
       - key: DATABASE_URL
         sync: false

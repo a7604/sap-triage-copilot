@@ -91,6 +91,51 @@ def test_two_failures_give_safe_escalation(monkeypatch):
     assert r["output"].decision == "escalate_l2" and r["output"].confidence == 0.0
 
 
+# --- Gemini provider ---
+
+class FakeGemini:
+    def __init__(self, text):
+        self.text, self.calls = text, []
+        self.models = self
+
+    def generate_content(self, model, contents, config):
+        self.calls.append((model, config))
+        usage = type("U", (), {"prompt_token_count": 1200, "candidates_token_count": 300})()
+        return type("R", (), {"text": self.text, "usage_metadata": usage})()
+
+
+def test_gemini_call_uses_schema_and_parses(monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "gemini")
+    monkeypatch.setenv("LLM_MODEL", "gemini-test")
+    fake = FakeGemini(make_output().model_dump_json())
+    monkeypatch.setattr(triage, "_gemini_client", fake)
+    out, i, o = triage.call_llm("sys", "user")
+    model, config = fake.calls[0]
+    assert model == "gemini-test" and config.response_json_schema["title"] == "TriageOutput"
+    assert out.kb_article_ids == ["MM-002"] and (i, o) == (1200, 300)
+
+
+def test_gemini_invalid_json_triggers_retry_then_safe_escalation(monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "gemini")
+    monkeypatch.setenv("LLM_MODEL", "gemini-test")
+    fake = FakeGemini('{"module": "HR"}')
+    monkeypatch.setattr(triage, "_gemini_client", fake)
+    r = triage.run_triage(TICKET)
+    assert len(fake.calls) == 2 and r["output"].decision == "escalate_l2" and r["error"]
+
+
+def test_config_error(monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "gemini")
+    monkeypatch.delenv("LLM_MODEL", raising=False)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+    assert "GEMINI_API_KEY" in triage.config_error()
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    assert "LLM_MODEL" in triage.config_error()
+    monkeypatch.setenv("LLM_MODEL", "gemini-test")
+    assert triage.config_error() is None
+
+
 # --- API + learning loop ---
 
 def test_learning_loop_end_to_end(monkeypatch):

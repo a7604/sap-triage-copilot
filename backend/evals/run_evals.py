@@ -4,13 +4,14 @@ Usage (from backend/): python -m evals.run_evals
 Runs fresh, without reviewed-ticket examples, so results are reproducible and not leaked by reviews.
 """
 import json
+import os
 import sys
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
-from app.triage import cost_usd, model_name, run_triage
+from app.triage import config_error, cost_usd, model_name, provider, run_triage
 
 ROOT = Path(__file__).resolve().parent.parent
 EVAL_SET = ROOT / "data" / "eval_set.json"
@@ -60,16 +61,25 @@ def run_one(t):
     got = r["output"].model_dump()
     return {"id": t["id"], "subject": t["subject"], "gold": t["labels"], "got": got,
             "retrieved_kb_ids": [a["id"] for a in r["kb"]], "retrieval_top_score": r["kb"][0]["score"],
-            "latency_ms": r["latency_ms"], "cost_usd": cost_usd(r["model"], r["input_tokens"], r["output_tokens"])}
+            "latency_ms": r["latency_ms"], "cost_usd": cost_usd(r["model"], r["input_tokens"], r["output_tokens"]),
+            "error": r["error"]}
 
 
 def main():
+    if err := config_error():
+        print(f"LLM not configured: {err}")
+        return 1
     tickets = json.loads(EVAL_SET.read_text())
-    # A few calls in parallel: 30 sequential LLM calls is slow, and more threads risk rate limits.
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    # A few calls in parallel on paid APIs; one at a time on Gemini's free tier, whose per-minute quota is small.
+    workers = int(os.getenv("EVAL_WORKERS", "1" if provider() == "gemini" else "4"))
+    with ThreadPoolExecutor(max_workers=workers) as pool:
         rows = list(pool.map(run_one, tickets))
 
+    # Calls that failed (quota, network) are not model mistakes: report them, don't score them.
+    errored = [r for r in rows if r["error"]]
+    rows = [r for r in rows if not r["error"]]
     metrics = score(rows)
+    metrics["n_errors"] = len(errored)
     failures = []
     for r in rows:
         diffs = {}
@@ -89,6 +99,7 @@ def main():
         "confusion_module": confusion([(r["gold"]["module"], r["got"]["module"]) for r in rows], MODULES),
         "confusion_decision": confusion([(r["gold"]["expected_decision"], r["got"]["decision"]) for r in rows], DECISIONS),
         "failures": failures,
+        "errors": [{"id": r["id"], "error": r["error"]} for r in errored],
         "rows": rows,
     }
 
@@ -100,6 +111,11 @@ def main():
     print(f"\nFailures ({len(failures)}):")
     for f in failures:
         print(f"  {f['id']} {f['subject'][:40]:40s} " + "; ".join(f"{k}: expected {d['expected']} got {d['got']}" for k, d in f["diffs"].items()))
+
+    if errored:
+        print(f"\nWARNING: {len(errored)} ticket(s) failed to call the LLM and were excluded from the scores:")
+        for r in errored:
+            print(f"  {r['id']}: {r['error']}")
 
     OUT_DIR.mkdir(exist_ok=True)
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")

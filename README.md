@@ -105,29 +105,33 @@ Module, decision, escalation and citation results were identical across all thre
 
 ## Rollout runbook: piloting with a customer AMS team
 
-_TODO: rewrite in your own words. Draft:_
+This is how I would roll it out with a real AMS team. The main idea: never let it touch end users until the consultants trust it.
 
-1. **Week 0, scope and data.** Pick one or two modules with high ticket volume and well-known errors (often MM and SD). Export 3–6 months of closed tickets with resolutions. Turn the top recurring resolutions into KB articles together with the customer's senior consultants, who sign off on each one.
-2. **Weeks 1–2, shadow mode.** The copilot triages every incoming ticket, but consultants work exactly as before and only see its output beside the ticket. Nothing reaches end users. Measure acceptance rate, edit rate, and escalation recall against what consultants actually did.
-3. **Go/no-go gate.** Expand only if acceptance ≥ 70% on the pilot modules and there are zero unsafe suggestions (a fix where the right answer was escalate). Review every rejection reason weekly and turn recurring ones into KB fixes or prompt rules.
-4. **Weeks 3–6, assisted mode.** Consultants send the drafted reply after approving or editing it. Track time to first response and SLA breaches against the shadow-mode baseline.
-5. **Expand by module.** Add one module at a time, each with its own KB review and shadow period. BASIS and FI period-close topics come later because they are more sensitive.
-6. **Ongoing.** A monthly KB review. The dashboard goes to the AMS lead, and rejected tickets feed the KB backlog.
+1. **Start small.** Pick one or two modules with lots of repeat tickets (usually MM and SD). Take the last few months of closed tickets and turn the most common fixes into KB articles. A senior consultant from the customer checks each article before it goes in.
+2. **Shadow mode (first 2 weeks).** The copilot triages every new ticket, but the consultants work exactly like before. They just see its suggestion next to the ticket. Nothing goes to the end user. I would track how often they approve it, how often they edit it, and whether it ever said "suggest fix" when the right call was escalate.
+3. **Go / no-go.** Move ahead only if most suggestions get approved (say 70%+) and there are zero unsafe ones. Every week, go through the rejection reasons and fix the KB or the prompt for the ones that keep coming up.
+4. **Assisted mode.** Consultants now send the drafted reply after approving or editing it. Compare response time and SLA breaches against the shadow weeks to see if it actually saves time.
+5. **Add modules one by one.** Each new module gets its own KB review and its own shadow period. FI period-close and BASIS come last because mistakes there hurt more.
+6. **Keep it alive.** A monthly KB review, the dashboard goes to the AMS lead, and rejected tickets become the to-do list for new KB articles.
 
 ## What I'd build next with real customer data
 
-_TODO: rewrite in your own words. Draft:_
-
-- **ServiceNow / Jira integration:** pull tickets via API or webhook, write the triage back as a work note, and set assignment group and priority fields.
-- **Read-only SAP lookups:** with the customer's approval, check facts instead of guessing (is the MM period open, does the PO have a release strategy, what does the IDoc status record say) via read-only RFC/OData calls.
-- **Per-customer KB and config:** each AMS client has its own custom objects, Z-transactions and processes.
-- **Multilingual tickets:** proper handling for German, Hindi and mixed-language tickets, with replies in the user's language.
-- **Better retrieval at scale:** hybrid BM25 + embeddings, and indexing resolved tickets, not only curated articles.
-- **SLA awareness:** priority suggestions tied to contract SLAs, and alerts on likely P1s.
+- **Connect to their ticket tool** (ServiceNow or Jira) so tickets come in automatically and the triage goes back as a work note. Right now you paste tickets in.
+- **Read-only SAP checks.** Instead of guessing "the posting period is probably closed", actually check it in SAP (read-only, with the customer's approval).
+- **One KB per customer.** Every client has their own Z-transactions and custom processes, so one shared KB won't be enough.
+- **Better language handling.** It already copes with German and Hinglish tickets, but the reply should go back in the user's language.
+- **Smarter search once the KB grows.** BM25 is enough for 30 articles. With thousands of articles and old tickets I would add embeddings next to it.
 
 ## Built with Claude Code
 
-_TODO: an honest note in your own words, e.g. which parts Claude Code generated, what you reviewed and changed, which SAP details you checked by hand, and where you disagreed with it._
+I built this with Claude Code. I did not just type "build me an app": I gave it a CLAUDE.md with the SAP rules (modules, what P1 vs P3 means, never invent T-codes) and worked through it piece by piece, testing each part before moving on.
+
+Claude Code wrote most of the code. My job was deciding what to build, checking the output, and catching where it was wrong. Two examples:
+
+- **Priority was too low.** The first eval run showed it marking tickets P3 just because only one person reported them, even when a whole process was stopped. I changed the priority rules to "what is blocked", not "how many people complained", and priority accuracy went up.
+- **German tickets got escalated for no reason.** When I tested the German tickets, they were going to L2 even though the KB had the exact fix. It turned out the search was dropping letters like "ü". We fixed that and added tests so it doesn't come back.
+
+The eval set was the most useful part. Without it I would not have caught either of these problems.
 
 ## Run locally
 

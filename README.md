@@ -75,16 +75,27 @@ flowchart LR
 cd backend && python -m evals.run_evals
 ```
 
+Model: `gemini-3.5-flash-lite` (free tier), 30 tickets, no failed calls.
+
 | Metric | Result |
 |---|---|
-| Module accuracy | _TODO_ |
-| Priority exact / within one level | _TODO_ |
-| Decision accuracy | _TODO_ |
-| Escalation recall | _TODO_ |
-| Citation accuracy | _TODO_ |
-| Avg latency / cost per run | _TODO_ |
+| Module accuracy | 97% (29/30) |
+| Priority exact | 77–83% across two runs (was 73% before the fix below) |
+| Priority within one level | 100% |
+| Decision accuracy | 93% (28/30) |
+| Escalation recall | 100% (4/4 risky or out-of-scope tickets escalated) |
+| Citation accuracy | 100% (cited the correct KB article on 21/21) |
+| Avg latency | ~3.8 s per ticket |
+| Cost | $0 (free tier) |
 
-_TODO: one before/after improvement, e.g. "decision accuracy went from X% to Y% after Z", and one honest failure._
+Module, decision, escalation and citation results were identical across all three runs.
+
+**What I improved, and by how much.** The first run's priority misses had a pattern: 6 of 8 were tickets I labelled P2 that the model called P3, each time reasoning "single user affected". The prompt said "P3: single user affected, or a workaround exists", so the model counted reporters instead of judging impact. A month-end posting or a payment run is blocked for the business even when one person files the ticket. I rewrote the P2/P3 rules around "what process is stopped", with examples. Priority went from 73% to 83% and then 77% on a rerun. That is a small gain on 30 tickets, about the size of run-to-run noise. The clearer change is that the errors stopped being a one-directional bias and are now scattered in both directions.
+
+**Honest failures.**
+- **E09 (credit block, "PLS RELEASE"):** the model escalated because the user asked support to release a credit block, which the KB says support must never do. The better answer is "route to the credit controller (VKM1)". Erring towards escalation is the safe direction, but it is still a miss.
+- **E13 (billing document, account determination error):** the model escalated, citing the KB rule that account determination (VKOA) changes need a transport. On review I think **the model is right and my label is wrong**. I kept the label unchanged so the numbers stay comparable, and I note it here.
+- **E24 ("error when posting invoice", no details):** the model picked MM, my label says FI. An invoice posting error could be MIRO (MM) or FB60 (FI), so the label itself is ambiguous.
 
 **Limitations.** 30 synthetic tickets is a regression check, not a benchmark. I wrote the labels, the tickets and the KB myself, so the set is easier and cleaner than real customer data. Priority is the most subjective label. The retrieval threshold was tuned on this same set, so it may be optimistic.
 

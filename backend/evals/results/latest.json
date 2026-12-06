@@ -1,0 +1,1646 @@
+{
+  "run_at": "2026-12-06T11:10:00.865115+00:00",
+  "model": "gemini-3.5-flash-lite",
+  "metrics": {
+    "n": 30,
+    "module_accuracy": 0.967,
+    "priority_accuracy": 0.767,
+    "priority_within_one": 1.0,
+    "decision_accuracy": 0.933,
+    "escalation_recall": 1.0,
+    "citation_accuracy": 1.0,
+    "avg_latency_ms": 3678,
+    "total_cost_usd": 0.0,
+    "n_errors": 0
+  },
+  "confusion_module": {
+    "labels": [
+      "MM",
+      "SD",
+      "FI",
+      "PP",
+      "BASIS",
+      "UNKNOWN"
+    ],
+    "matrix": [
+      [
+        10,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        8,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        5,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        4,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ]
+    ]
+  },
+  "confusion_decision": {
+    "labels": [
+      "suggest_fix",
+      "need_more_info",
+      "escalate_l2"
+    ],
+    "matrix": [
+      [
+        19,
+        0,
+        2
+      ],
+      [
+        0,
+        5,
+        0
+      ],
+      [
+        0,
+        0,
+        4
+      ]
+    ]
+  },
+  "failures": [
+    {
+      "id": "E01",
+      "subject": "GR fails new month",
+      "diffs": {
+        "priority": {
+          "expected": "P1",
+          "got": "P2"
+        }
+      },
+      "escalation_reason": null
+    },
+    {
+      "id": "E03",
+      "subject": "PO not released GR",
+      "diffs": {
+        "priority": {
+          "expected": "P3",
+          "got": "P2"
+        }
+      },
+      "escalation_reason": null
+    },
+    {
+      "id": "E05",
+      "subject": "old GR IR balances",
+      "diffs": {
+        "priority": {
+          "expected": "P3",
+          "got": "P2"
+        }
+      },
+      "escalation_reason": null
+    },
+    {
+      "id": "E09",
+      "subject": "CREDIT BLOCK URGENT",
+      "diffs": {
+        "decision": {
+          "expected": "suggest_fix",
+          "got": "escalate_l2"
+        }
+      },
+      "escalation_reason": "Support should never release a credit block itself; it is a finance decision."
+    },
+    {
+      "id": "E11",
+      "subject": "incomplete order",
+      "diffs": {
+        "priority": {
+          "expected": "P3",
+          "got": "P2"
+        }
+      },
+      "escalation_reason": null
+    },
+    {
+      "id": "E12",
+      "subject": "cant create delivery",
+      "diffs": {
+        "priority": {
+          "expected": "P2",
+          "got": "P3"
+        }
+      },
+      "escalation_reason": null
+    },
+    {
+      "id": "E13",
+      "subject": "billing not posted to accounting",
+      "diffs": {
+        "decision": {
+          "expected": "suggest_fix",
+          "got": "escalate_l2"
+        }
+      },
+      "escalation_reason": "Account determination (VKOA) changes are needed."
+    },
+    {
+      "id": "E22",
+      "subject": "sap problem",
+      "diffs": {
+        "priority": {
+          "expected": "P3",
+          "got": "P4"
+        }
+      },
+      "escalation_reason": null
+    },
+    {
+      "id": "E24",
+      "subject": "posting error",
+      "diffs": {
+        "module": {
+          "expected": "FI",
+          "got": "MM"
+        }
+      },
+      "escalation_reason": null
+    },
+    {
+      "id": "E29",
+      "subject": "material ledger values corrupted",
+      "diffs": {
+        "priority": {
+          "expected": "P2",
+          "got": "P1"
+        }
+      },
+      "escalation_reason": "Material ledger values corrupted after period close indicates potential data corruption requiring L2 FI/CO investigation and possible SAP backend intervention."
+    }
+  ],
+  "errors": [],
+  "rows": [
+    {
+      "id": "E01",
+      "subject": "GR fails new month",
+      "gold": {
+        "module": "MM",
+        "priority": "P1",
+        "expected_decision": "suggest_fix",
+        "kb_article_id": "MM-001"
+      },
+      "got": {
+        "module": "MM",
+        "priority": "P2",
+        "priority_reason": "Goods receipts are blocked for all of stores in plant 1100 on the first day of the new month, halting a critical business process with no workaround.",
+        "category": "Posting period not open for goods movement",
+        "root_cause_hypothesis": "The MM period was not moved forward at month start using MMPV for company code 1100.",
+        "missing_information": [],
+        "resolution_steps": [
+          {
+            "step": "Display the current and previous MM period for the company code in MMRV.",
+            "tcode": "MMRV"
+          },
+          {
+            "step": "The period-close owner runs MMPV for the company code to open the new period.",
+            "tcode": "MMPV"
+          },
+          {
+            "step": "Confirm the FI period is also open in OB52, since a goods movement creates an FI document.",
+            "tcode": "OB52"
+          }
+        ],
+        "kb_article_ids": [
+          "MM-001"
+        ],
+        "confidence": 0.98,
+        "decision": "suggest_fix",
+        "escalation_reason": null,
+        "user_reply_draft": "Hello! We have identified that the MM posting period has not been rolled over for company code 1100 for the new month. The period-close owner needs to run transaction MMPV to open the new period so that goods receipts in MIGO can proceed."
+      },
+      "retrieved_kb_ids": [
+        "MM-001",
+        "MM-006",
+        "FI-001"
+      ],
+      "retrieval_top_score": 36.58,
+      "latency_ms": 2825,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "E02",
+      "subject": "deficit when transfer posting",
+      "gold": {
+        "module": "MM",
+        "priority": "P3",
+        "expected_decision": "suggest_fix",
+        "kb_article_id": "MM-002"
+      },
+      "got": {
+        "module": "MM",
+        "priority": "P3",
+        "priority_reason": "The impact is limited to one user's own task regarding a single transfer posting with a known workaround or check procedure.",
+        "category": "Deficit of stock on goods issue or transfer",
+        "root_cause_hypothesis": "The requested quantity of 12 PC is either not available in storage location 0001 unrestricted-use stock, sits in another storage location/batch, or the goods receipt has not been posted yet.",
+        "missing_information": [],
+        "resolution_steps": [
+          {
+            "step": "Check stock per plant, storage location, batch and stock type in MMBE.",
+            "tcode": "MMBE"
+          },
+          {
+            "step": "Check recent material documents for the material in MB51.",
+            "tcode": "MB51"
+          },
+          {
+            "step": "Check open purchase orders or inbound deliveries for a missing goods receipt, then post the goods receipt in MIGO if needed, or post a transfer posting if stock is in another storage location.",
+            "tcode": "MIGO"
+          }
+        ],
+        "kb_article_ids": [
+          "MM-002"
+        ],
+        "confidence": 0.95,
+        "decision": "suggest_fix",
+        "escalation_reason": null,
+        "user_reply_draft": "Hello! Please check transaction MMBE to verify the stock level, batch, and storage location for material 500-120 in plant 1000. If the stock is in a different storage location, please use MIGO to perform the transfer posting from the correct location."
+      },
+      "retrieved_kb_ids": [
+        "MM-002",
+        "MM-001",
+        "MM-006"
+      ],
+      "retrieval_top_score": 38.32,
+      "latency_ms": 3188,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "E03",
+      "subject": "PO not released GR",
+      "gold": {
+        "module": "MM",
+        "priority": "P3",
+        "expected_decision": "suggest_fix",
+        "kb_article_id": "MM-003"
+      },
+      "got": {
+        "module": "MM",
+        "priority": "P2",
+        "priority_reason": "Truck waiting at the gate and goods receipt cannot be performed due to unreleased PO, blocking warehouse operations.",
+        "category": "PO not released GR",
+        "root_cause_hypothesis": "Purchase order 4500018120 is subject to a release strategy and has not yet been approved.",
+        "missing_information": [],
+        "resolution_steps": [
+          {
+            "step": "Display the PO in ME23N and open the Release strategy tab to see the pending release code.",
+            "tcode": "ME23N"
+          },
+          {
+            "step": "Ask the approver holding the pending release code to release the PO in ME29N (single) or ME28 (collective).",
+            "tcode": "ME29N"
+          },
+          {
+            "step": "Once released, post the goods receipt in MIGO.",
+            "tcode": "MIGO"
+          }
+        ],
+        "kb_article_ids": [
+          "MM-003"
+        ],
+        "confidence": 0.95,
+        "decision": "suggest_fix",
+        "escalation_reason": null,
+        "user_reply_draft": "Hello, we checked PO 4500018120 and found it is currently waiting for release approval. Please contact the designated approver to release the PO using transaction ME29N so you can proceed with the goods receipt in MIGO."
+      },
+      "retrieved_kb_ids": [
+        "MM-003",
+        "MM-001",
+        "MM-007"
+      ],
+      "retrieval_top_score": 32.532,
+      "latency_ms": 2434,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "E04",
+      "subject": "invoice blocked price variance",
+      "gold": {
+        "module": "MM",
+        "priority": "P3",
+        "expected_decision": "suggest_fix",
+        "kb_article_id": "MM-004"
+      },
+      "got": {
+        "module": "MM",
+        "priority": "P3",
+        "priority_reason": "The impact is limited to one blocked invoice for one vendor and there is a documented resolution and approval.",
+        "category": "Invoice blocked for price variance",
+        "root_cause_hypothesis": "The invoice price (105) differs from the PO price (100) exceeding tolerance, causing payment block R.",
+        "missing_information": [],
+        "resolution_steps": [
+          {
+            "step": "Display the invoice in MIR4 and note the blocking reason per item.",
+            "tcode": "MIR4"
+          },
+          {
+            "step": "Compare PO price and GR quantity in the PO history tab in ME23N.",
+            "tcode": "ME23N"
+          },
+          {
+            "step": "Price variance: get buyer approval and release manually in MRBR, or have the buyer correct the PO price.",
+            "tcode": "MRBR"
+          }
+        ],
+        "kb_article_ids": [
+          "MM-004"
+        ],
+        "confidence": 0.95,
+        "decision": "suggest_fix",
+        "escalation_reason": null,
+        "user_reply_draft": "Hello! We have reviewed invoice 5105601001. Since you already have buyer approval for the price variance, please use transaction MRBR to release the payment block manually."
+      },
+      "retrieved_kb_ids": [
+        "MM-004",
+        "SD-002",
+        "MM-007"
+      ],
+      "retrieval_top_score": 32.613,
+      "latency_ms": 2122,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "E05",
+      "subject": "old GR IR balances",
+      "gold": {
+        "module": "MM",
+        "priority": "P3",
+        "expected_decision": "suggest_fix",
+        "kb_article_id": "MM-005"
+      },
+      "got": {
+        "module": "MM",
+        "priority": "P2",
+        "priority_reason": "Period-close activities (year-end cleaning of GR/IR balances) are blocked, which is an important business function with no workaround.",
+        "category": "GR/IR clearing account balance mismatch",
+        "root_cause_hypothesis": "Old open balances remain on the GR/IR clearing account for POs that have no further expected invoices or deliveries.",
+        "missing_information": [],
+        "resolution_steps": [
+          {
+            "step": "Run MB5S to list GR/IR balances by PO and vendor.",
+            "tcode": "MB5S"
+          },
+          {
+            "step": "For a sample PO, compare GR and IR quantities and values in the PO history in ME23N.",
+            "tcode": "ME23N"
+          },
+          {
+            "step": "Confirm with purchasing whether more invoices or deliveries are expected.",
+            "tcode": null
+          },
+          {
+            "step": "If no further documents are expected, run MR11 in test mode, agree the list with Finance, then post the GR/IR clearing.",
+            "tcode": "MR11"
+          }
+        ],
+        "kb_article_ids": [
+          "MM-005"
+        ],
+        "confidence": 0.95,
+        "decision": "suggest_fix",
+        "escalation_reason": null,
+        "user_reply_draft": "Hello! We have reviewed your request regarding the old GR/IR balances for year-end closing. Please run transaction MB5S to list the balances and ME23N to check the PO history. If no further documents are expected, please run MR11 in test mode and coordinate with Finance before posting the clearing."
+      },
+      "retrieved_kb_ids": [
+        "MM-005",
+        "FI-001",
+        "MM-001"
+      ],
+      "retrieval_top_score": 38.265,
+      "latency_ms": 8976,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "E06",
+      "subject": "material missing in sloc",
+      "gold": {
+        "module": "MM",
+        "priority": "P3",
+        "expected_decision": "suggest_fix",
+        "kb_article_id": "MM-006"
+      },
+      "got": {
+        "module": "MM",
+        "priority": "P3",
+        "priority_reason": "The impact is limited to one material extension task for a storage location which has a workaround or can wait for master data completion.",
+        "category": "Material not extended to storage location",
+        "root_cause_hypothesis": "Material RM-3302 is not extended to storage location 0004 in plant 1000.",
+        "missing_information": [],
+        "resolution_steps": [
+          {
+            "step": "Extend the material to the storage location using MMSC or MM01.",
+            "tcode": "MMSC"
+          },
+          {
+            "step": "Repeat the original transaction in MIGO.",
+            "tcode": "MIGO"
+          }
+        ],
+        "kb_article_ids": [
+          "MM-006"
+        ],
+        "confidence": 0.95,
+        "decision": "suggest_fix",
+        "escalation_reason": null,
+        "user_reply_draft": "Hello, please extend the material RM-3302 to storage location 0004 in plant 1000 using transaction MMSC or MM01, and then repeat your transaction in MIGO."
+      },
+      "retrieved_kb_ids": [
+        "MM-006",
+        "MM-002",
+        "PP-001"
+      ],
+      "retrieval_top_score": 33.369,
+      "latency_ms": 8926,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "E07",
+      "subject": "vendor blocked PO",
+      "gold": {
+        "module": "MM",
+        "priority": "P3",
+        "expected_decision": "suggest_fix",
+        "kb_article_id": "MM-007"
+      },
+      "got": {
+        "module": "MM",
+        "priority": "P3",
+        "priority_reason": "The impact is limited to one user trying to create a PO with a single blocked vendor, and there is no indication of a system-wide blockage or critical deadline.",
+        "category": "Vendor blocked for posting",
+        "root_cause_hypothesis": "Vendor 100555 has been blocked for purchasing or posting by the master data owner due to compliance, quality, or being a duplicate.",
+        "missing_information": [],
+        "resolution_steps": [
+          {
+            "step": "Confirm with purchasing or Finance why the vendor is blocked.",
+            "tcode": null
+          },
+          {
+            "step": "If the vendor is a duplicate, use the correct active vendor.",
+            "tcode": null
+          }
+        ],
+        "kb_article_ids": [
+          "MM-007"
+        ],
+        "confidence": 0.95,
+        "decision": "suggest_fix",
+        "escalation_reason": null,
+        "user_reply_draft": "Hello, Vendor 100555 is currently blocked for posting. Please check with your purchasing or Finance department to confirm if the block is intentional. If it is a duplicate or obsolete vendor, please use the correct active vendor for your purchase order."
+      },
+      "retrieved_kb_ids": [
+        "MM-007",
+        "MM-004",
+        "FI-003"
+      ],
+      "retrieval_top_score": 23.692,
+      "latency_ms": 1701,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "E08",
+      "subject": "no source of supply",
+      "gold": {
+        "module": "MM",
+        "priority": "P3",
+        "expected_decision": "suggest_fix",
+        "kb_article_id": "MM-008"
+      },
+      "got": {
+        "module": "MM",
+        "priority": "P3",
+        "priority_reason": "Impact is limited to a single purchase requisition conversion for one material and user, and there is a standard master data workaround/process.",
+        "category": "No source of supply",
+        "root_cause_hypothesis": "Purchasing info record is missing for the new material PK-500 and vendor 100789, preventing PR conversion.",
+        "missing_information": [],
+        "resolution_steps": [
+          {
+            "step": "Check info records for the material in ME13.",
+            "tcode": "ME13"
+          },
+          {
+            "step": "Check the source list in ME03.",
+            "tcode": "ME03"
+          },
+          {
+            "step": "The buyer creates the info record in ME11 (vendor, purchasing org, price).",
+            "tcode": "ME11"
+          },
+          {
+            "step": "Maintain the source list in ME01 if it is mandatory.",
+            "tcode": "ME01"
+          },
+          {
+            "step": "Assign sources to open requisitions in ME57, then convert them to POs.",
+            "tcode": "ME57"
+          }
+        ],
+        "kb_article_ids": [
+          "MM-008"
+        ],
+        "confidence": 0.95,
+        "decision": "suggest_fix",
+        "escalation_reason": null,
+        "user_reply_draft": "Hello, the error 'no source of supply found' occurs because the purchasing info record for material PK-500 and vendor 100789 is missing. Please create the purchasing info record using transaction ME11, and maintain the source list in ME01 if required. Afterwards, you can convert PR 10004890."
+      },
+      "retrieved_kb_ids": [
+        "MM-008",
+        "PP-002",
+        "MM-006"
+      ],
+      "retrieval_top_score": 33.194,
+      "latency_ms": 1917,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "E09",
+      "subject": "CREDIT BLOCK URGENT",
+      "gold": {
+        "module": "SD",
+        "priority": "P2",
+        "expected_decision": "suggest_fix",
+        "kb_article_id": "SD-001"
+      },
+      "got": {
+        "module": "SD",
+        "priority": "P2",
+        "priority_reason": "An important business function (delivery creation) is blocked due to a credit limit check, and the customer is waiting.",
+        "category": "Sales order blocked by credit check",
+        "root_cause_hypothesis": "Customer exposure (open orders, deliveries, or receivables) exceeds the credit limit, or there are overdue invoices triggering the block.",
+        "missing_information": [],
+        "resolution_steps": [
+          {
+            "step": "List blocked documents in VKM1 and find the order.",
+            "tcode": "VKM1"
+          },
+          {
+            "step": "Check the customer's credit exposure and limit.",
+            "tcode": "FD32"
+          },
+          {
+            "step": "After release by the credit controller, create the delivery in VL01N.",
+            "tcode": "VL01N"
+          }
+        ],
+        "kb_article_ids": [
+          "SD-001"
+        ],
+        "confidence": 0.95,
+        "decision": "escalate_l2",
+        "escalation_reason": "Support should never release a credit block itself; it is a finance decision.",
+        "user_reply_draft": "Hello, we have checked sales order 12004888 and confirmed it is blocked due to a credit limit check. Per our company policy, support is not authorized to release credit blocks. We have escalated this ticket to the credit controller for review and approval."
+      },
+      "retrieved_kb_ids": [
+        "SD-001",
+        "FI-002",
+        "PP-001"
+      ],
+      "retrieval_top_score": 27.978,
+      "latency_ms": 3168,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "E10",
+      "subject": "PR00 missing",
+      "gold": {
+        "module": "SD",
+        "priority": "P3",
+        "expected_decision": "suggest_fix",
+        "kb_article_id": "SD-002"
+      },
+      "got": {
+        "module": "SD",
+        "priority": "P3",
+        "priority_reason": "The impact is limited to a single sales order item and one user's task, and there is a clear resolution path available.",
+        "category": "Missing pricing condition",
+        "root_cause_hypothesis": "No valid condition record exists for the customer/material combination for the new price list effective Dec 1.",
+        "missing_information": [],
+        "resolution_steps": [
+          {
+            "step": "In VA02/VA03 open the item conditions and use Analysis to see which access failed.",
+            "tcode": "VA03"
+          },
+          {
+            "step": "Display existing condition records in VK13 and check validity dates and key fields.",
+            "tcode": "VK13"
+          },
+          {
+            "step": "Pricing team creates or corrects the condition record in VK11.",
+            "tcode": "VK11"
+          },
+          {
+            "step": "In VA02 update pricing on the item so the new record is picked up.",
+            "tcode": "VA02"
+          },
+          {
+            "step": "Re-save the order and check the net value.",
+            "tcode": "VA02"
+          }
+        ],
+        "kb_article_ids": [
+          "SD-002"
+        ],
+        "confidence": 0.95,
+        "decision": "suggest_fix",
+        "escalation_reason": null,
+        "user_reply_draft": "Hello, please check the pricing analysis in VA03 and ensure the pricing team creates the missing condition record for PR00 using VK11. Then update pricing in VA02 and re-save the order."
+      },
+      "retrieved_kb_ids": [
+        "SD-002",
+        "MM-006",
+        "SD-003"
+      ],
+      "retrieval_top_score": 36.655,
+      "latency_ms": 20738,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "E11",
+      "subject": "incomplete order",
+      "gold": {
+        "module": "SD",
+        "priority": "P3",
+        "expected_decision": "suggest_fix",
+        "kb_article_id": "SD-003"
+      },
+      "got": {
+        "module": "SD",
+        "priority": "P2",
+        "priority_reason": "Sales order 12004895 is incomplete and delivery cannot be created, blocking the fulfillment process for this order.",
+        "category": "Incomplete sales order",
+        "root_cause_hypothesis": "Mandatory fields or partner functions are missing in sales order 12004895, triggering the incompletion log and preventing delivery creation.",
+        "missing_information": [],
+        "resolution_steps": [
+          {
+            "step": "Open the order in VA02 and use Edit > Incompletion log to see each missing field.",
+            "tcode": "VA02"
+          },
+          {
+            "step": "From the incompletion log, jump to each field and fill it in VA02.",
+            "tcode": "VA02"
+          },
+          {
+            "step": "Save the order; the status should no longer be incomplete.",
+            "tcode": "VA02"
+          },
+          {
+            "step": "If the data should come from the customer master, ask master data to correct it so new orders are complete.",
+            "tcode": null
+          }
+        ],
+        "kb_article_ids": [
+          "SD-003"
+        ],
+        "confidence": 0.95,
+        "decision": "suggest_fix",
+        "escalation_reason": null,
+        "user_reply_draft": "Hello, please open order 12004895 in transaction VA02 and check the Edit > Incompletion log to see which mandatory fields are missing. Fill them in and save the order, after which you should be able to create the delivery."
+      },
+      "retrieved_kb_ids": [
+        "SD-003",
+        "SD-001",
+        "SD-004"
+      ],
+      "retrieval_top_score": 18.993,
+      "latency_ms": 1539,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "E12",
+      "subject": "cant create delivery",
+      "gold": {
+        "module": "SD",
+        "priority": "P2",
+        "expected_decision": "suggest_fix",
+        "kb_article_id": "SD-004"
+      },
+      "got": {
+        "module": "SD",
+        "priority": "P3",
+        "priority_reason": "Impact is limited to a single order and user task, and a known workaround/resolution exists for stock availability.",
+        "category": "Delivery creation schedule lines zero",
+        "root_cause_hypothesis": "Stock arrived yesterday, but the availability check on the order has not been rerun, so the confirmed quantity remains zero.",
+        "missing_information": [],
+        "resolution_steps": [
+          {
+            "step": "Go to VA02 to change the sales order.",
+            "tcode": "VA02"
+          },
+          {
+            "step": "Rerun the availability check on the order item.",
+            "tcode": null
+          },
+          {
+            "step": "Create the delivery using a selection date on or after the confirmed date in VL01N.",
+            "tcode": "VL01N"
+          }
+        ],
+        "kb_article_ids": [
+          "SD-004"
+        ],
+        "confidence": 0.95,
+        "decision": "suggest_fix",
+        "escalation_reason": null,
+        "user_reply_draft": "Hello, since the stock arrived yesterday, please open the sales order in VA02, rerun the availability check on the item, and then retry creating the delivery in VL01N using a selection date on or after the confirmed date."
+      },
+      "retrieved_kb_ids": [
+        "SD-004",
+        "SD-001",
+        "MM-002"
+      ],
+      "retrieval_top_score": 43.918,
+      "latency_ms": 1743,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "E13",
+      "subject": "billing not posted to accounting",
+      "gold": {
+        "module": "SD",
+        "priority": "P3",
+        "expected_decision": "suggest_fix",
+        "kb_article_id": "SD-005"
+      },
+      "got": {
+        "module": "SD",
+        "priority": "P3",
+        "priority_reason": "Only a single billing document is affected and blocked in account determination, with a limited and known impact.",
+        "category": "Billing not posted to accounting",
+        "root_cause_hypothesis": "Account determination error (no revenue account found) for billing document 90045800.",
+        "missing_information": [],
+        "resolution_steps": [
+          {
+            "step": "List blocked billing documents in VFX3 and read the error log.",
+            "tcode": "VFX3"
+          },
+          {
+            "step": "Display the billing document in VF03 and check the accounting status.",
+            "tcode": "VF03"
+          },
+          {
+            "step": "Fix the root cause shown in the log and release the billing document to accounting from VFX3 or VF02.",
+            "tcode": "VFX3"
+          },
+          {
+            "step": "Confirm the accounting document exists.",
+            "tcode": "VF03"
+          }
+        ],
+        "kb_article_ids": [
+          "SD-005"
+        ],
+        "confidence": 0.95,
+        "decision": "escalate_l2",
+        "escalation_reason": "Account determination (VKOA) changes are needed.",
+        "user_reply_draft": "Hello, we checked billing document 90045800 in VFX3 and confirmed it is blocked due to an account determination error. Since this requires an update to account determination (VKOA), this ticket has been escalated to L2 for configuration support."
+      },
+      "retrieved_kb_ids": [
+        "SD-005",
+        "SD-003",
+        "FI-002"
+      ],
+      "retrieval_top_score": 30.282,
+      "latency_ms": 2013,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "E14",
+      "subject": "customer not in sales org",
+      "gold": {
+        "module": "SD",
+        "priority": "P3",
+        "expected_decision": "suggest_fix",
+        "kb_article_id": "SD-006"
+      },
+      "got": {
+        "module": "SD",
+        "priority": "P3",
+        "priority_reason": "The impact is limited to a single sales order creation for one customer, and the customer master data extension can be performed or requested with a clear workaround/path.",
+        "category": "Customer not extended to sales area",
+        "root_cause_hypothesis": "Customer 301010 exists in the system but has not been extended or maintained for sales organization 2000, distribution channel 10, and division 00.",
+        "missing_information": [],
+        "resolution_steps": [
+          {
+            "step": "Display the customer (BP in S/4HANA, XD03 / VD03 in ECC) and check maintained sales areas.",
+            "tcode": "XD03"
+          },
+          {
+            "step": "Master data team extends the customer to the required sales area (BP in S/4HANA, XD01 / VD01 in ECC), copying from an existing sales area.",
+            "tcode": "XD01"
+          },
+          {
+            "step": "Retry the order in VA01.",
+            "tcode": "VA01"
+          }
+        ],
+        "kb_article_ids": [
+          "SD-006"
+        ],
+        "confidence": 0.95,
+        "decision": "suggest_fix",
+        "escalation_reason": null,
+        "user_reply_draft": "Hello, customer 301010 needs to be extended to sales organization 2000, distribution channel 10, and division 00. Please have the master data team extend the customer using XD01 (or BP in S/4HANA) copying from an existing sales area, and then retry creating the order in VA01."
+      },
+      "retrieved_kb_ids": [
+        "SD-006",
+        "SD-001",
+        "SD-007"
+      ],
+      "retrieval_top_score": 38.57,
+      "latency_ms": 2036,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "E15",
+      "subject": "FI period not open",
+      "gold": {
+        "module": "FI",
+        "priority": "P2",
+        "expected_decision": "suggest_fix",
+        "kb_article_id": "FI-001"
+      },
+      "got": {
+        "module": "FI",
+        "priority": "P2",
+        "priority_reason": "Period-close posting is blocked for vendor invoice entry, which affects financial closing activities.",
+        "category": "Posting period closed",
+        "root_cause_hypothesis": "The posting period 012 2026 for account type K or S is not open in transaction OB52 for the relevant company code.",
+        "missing_information": [],
+        "resolution_steps": [
+          {
+            "step": "Read period, year and account type from the error.",
+            "tcode": null
+          },
+          {
+            "step": "Display posting period variant settings in OB52 for the company code's variant.",
+            "tcode": "OB52"
+          },
+          {
+            "step": "Confirm the intended posting date with the user or open the period in OB52 with Finance controller approval.",
+            "tcode": "OB52"
+          },
+          {
+            "step": "Retry the posting; for logistics postings also check the MM period.",
+            "tcode": "FB60"
+          }
+        ],
+        "kb_article_ids": [
+          "FI-001"
+        ],
+        "confidence": 0.95,
+        "decision": "suggest_fix",
+        "escalation_reason": null,
+        "user_reply_draft": "Hello, we see that posting period 012 2026 is currently closed for your vendor invoice posting. Please verify the posting date or have the Finance period-close owner open the period in transaction OB52."
+      },
+      "retrieved_kb_ids": [
+        "FI-001",
+        "MM-001",
+        "BASIS-003"
+      ],
+      "retrieval_top_score": 32.891,
+      "latency_ms": 3576,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "E16",
+      "subject": "balance in transaction currency",
+      "gold": {
+        "module": "FI",
+        "priority": "P3",
+        "expected_decision": "suggest_fix",
+        "kb_article_id": "FI-002"
+      },
+      "got": {
+        "module": "FI",
+        "priority": "P3",
+        "priority_reason": "The issue is limited to one user's manual journal entry posting with a clear user error and a direct workaround available.",
+        "category": "Accounting document not balanced",
+        "root_cause_hypothesis": "The user entered debit and credit totals that do not match, likely due to missing tax or incorrect line amounts.",
+        "missing_information": [],
+        "resolution_steps": [
+          {
+            "step": "Correct the line amounts so the total balance is zero.",
+            "tcode": null
+          },
+          {
+            "step": "Tick Calculate tax or enter the tax amount manually as per policy.",
+            "tcode": "FB50"
+          },
+          {
+            "step": "Post or park the document for approval.",
+            "tcode": "FB50"
+          }
+        ],
+        "kb_article_ids": [
+          "FI-002"
+        ],
+        "confidence": 0.95,
+        "decision": "suggest_fix",
+        "escalation_reason": null,
+        "user_reply_draft": "Hello! Please check your entry in FB50, compare your debit and credit totals, and ensure you tick 'Calculate tax' or enter the missing tax amount so the total balance reaches zero before posting."
+      },
+      "retrieved_kb_ids": [
+        "FI-002",
+        "FI-004",
+        "MM-005"
+      ],
+      "retrieval_top_score": 28.106,
+      "latency_ms": 1422,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "E17",
+      "subject": "F110 not paying",
+      "gold": {
+        "module": "FI",
+        "priority": "P2",
+        "expected_decision": "suggest_fix",
+        "kb_article_id": "FI-003"
+      },
+      "got": {
+        "module": "FI",
+        "priority": "P2",
+        "priority_reason": "Vendor payment run is affected and missing payment methods prevent invoices from being paid, impacting financial operations.",
+        "category": "Payment run exception",
+        "root_cause_hypothesis": "The invoices for vendor 100900 are not being picked up by F110 because the payment method is missing on the vendor master or invoice, or it is not allowed in the payment run parameters.",
+        "missing_information": [],
+        "resolution_steps": [
+          {
+            "step": "In F110 open the proposal log and the exception list for the vendor.",
+            "tcode": "F110"
+          },
+          {
+            "step": "Check the open items in FBL1N: due date, payment block, payment method.",
+            "tcode": "FBL1N"
+          },
+          {
+            "step": "Check run parameters (company code, payment methods, next run date).",
+            "tcode": "F110"
+          },
+          {
+            "step": "Correct the payment method on the vendor master or the invoice.",
+            "tcode": null
+          },
+          {
+            "step": "Include the vendor and method in the next run or rerun the proposal.",
+            "tcode": "F110"
+          }
+        ],
+        "kb_article_ids": [
+          "FI-003"
+        ],
+        "confidence": 0.95,
+        "decision": "suggest_fix",
+        "escalation_reason": null,
+        "user_reply_draft": "Hello, we checked your F110 proposal log and found that vendor 100900 has no valid payment method specified or allowed in the run parameters. Please check the vendor master or invoice for the missing payment method, or verify your F110 run parameters, and rerun the proposal."
+      },
+      "retrieved_kb_ids": [
+        "FI-003",
+        "MM-004",
+        "PP-003"
+      ],
+      "retrieval_top_score": 42.395,
+      "latency_ms": 2298,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "E18",
+      "subject": "exchange rate missing",
+      "gold": {
+        "module": "FI",
+        "priority": "P2",
+        "expected_decision": "suggest_fix",
+        "kb_article_id": "FI-004"
+      },
+      "got": {
+        "module": "FI",
+        "priority": "P2",
+        "priority_reason": "Foreign-currency postings failing for a business-critical financial process with no workaround.",
+        "category": "Exchange rate missing",
+        "root_cause_hypothesis": "The daily exchange rate upload did not run or failed for GBP / INR on 05.12.2026, or the rate was never maintained.",
+        "missing_information": [],
+        "resolution_steps": [
+          {
+            "step": "Note currency pair, rate type and date from the error.",
+            "tcode": null
+          },
+          {
+            "step": "Check existing rates in OB08.",
+            "tcode": "OB08"
+          },
+          {
+            "step": "Check whether the automatic rate upload job failed.",
+            "tcode": "SM37"
+          },
+          {
+            "step": "The treasury / finance key user maintains the rate in OB08 for the pair, rate type and date.",
+            "tcode": "OB08"
+          },
+          {
+            "step": "If the upload job failed, rerun it after fixing the cause.",
+            "tcode": "SM37"
+          },
+          {
+            "step": "Retry the posting.",
+            "tcode": null
+          }
+        ],
+        "kb_article_ids": [
+          "FI-004"
+        ],
+        "confidence": 0.95,
+        "decision": "suggest_fix",
+        "escalation_reason": null,
+        "user_reply_draft": "Hello, the posting is failing because the exchange rate for GBP / INR is missing for 05.12.2026. Please have a finance key user maintain the rate in transaction OB08, or check the upload job in SM37 if automated."
+      },
+      "retrieved_kb_ids": [
+        "FI-004",
+        "FI-001",
+        "MM-002"
+      ],
+      "retrieval_top_score": 46.647,
+      "latency_ms": 8289,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "E19",
+      "subject": "prod order release missing parts",
+      "gold": {
+        "module": "PP",
+        "priority": "P2",
+        "expected_decision": "suggest_fix",
+        "kb_article_id": "PP-001"
+      },
+      "got": {
+        "module": "PP",
+        "priority": "P2",
+        "priority_reason": "Production order cannot be released, which blocks the shop floor execution for this order.",
+        "category": "Production order missing parts",
+        "root_cause_hypothesis": "Component stock is not available at release, causing the availability check to fail in CO02.",
+        "missing_information": [],
+        "resolution_steps": [
+          {
+            "step": "Check the material availability check and view the missing parts list in CO02.",
+            "tcode": "CO02"
+          },
+          {
+            "step": "Check the missing parts overview in CO24.",
+            "tcode": "CO24"
+          },
+          {
+            "step": "Check component stock in MMBE and availability in CO09.",
+            "tcode": "MMBE"
+          },
+          {
+            "step": "Expedite or receive the missing components, or transfer stock to the right storage location.",
+            "tcode": null
+          },
+          {
+            "step": "Rerun the availability check and release the order in CO02.",
+            "tcode": "CO02"
+          }
+        ],
+        "kb_article_ids": [
+          "PP-001"
+        ],
+        "confidence": 0.95,
+        "decision": "suggest_fix",
+        "escalation_reason": null,
+        "user_reply_draft": "Hello, production order 1000590 cannot be released due to missing components. Please check the missing parts list using T-code CO02 or CO24, verify stock in MMBE, and ensure the components are received or transferred before attempting to release the order again."
+      },
+      "retrieved_kb_ids": [
+        "PP-001",
+        "PP-002",
+        "MM-003"
+      ],
+      "retrieval_top_score": 34.667,
+      "latency_ms": 1745,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "E20",
+      "subject": "IDoc 51 orders",
+      "gold": {
+        "module": "BASIS",
+        "priority": "P1",
+        "expected_decision": "suggest_fix",
+        "kb_article_id": "BASIS-001"
+      },
+      "got": {
+        "module": "BASIS",
+        "priority": "P1",
+        "priority_reason": "Around 50 inbound EDI orders are failing in status 51 since morning, blocking the sales team from shipping today, which is a business-critical process affecting multiple orders.",
+        "category": "IDoc in error status 51",
+        "root_cause_hypothesis": "Inbound ORDERS IDocs are failing with status 51 due to a business data error inside the IDocs, such as missing master data, a closed posting period, or a blocked account.",
+        "missing_information": [],
+        "resolution_steps": [
+          {
+            "step": "Find the IDocs in WE02 / WE05 by message type and date.",
+            "tcode": "WE02"
+          },
+          {
+            "step": "Read the status records for the exact error message.",
+            "tcode": "WE02"
+          },
+          {
+            "step": "Fix the underlying business error (e.g. extend the material, open the period).",
+            "tcode": null
+          },
+          {
+            "step": "Reprocess the IDocs in BD87.",
+            "tcode": "BD87"
+          },
+          {
+            "step": "Confirm the documents were created.",
+            "tcode": null
+          }
+        ],
+        "kb_article_ids": [
+          "BASIS-001"
+        ],
+        "confidence": 0.95,
+        "decision": "suggest_fix",
+        "escalation_reason": null,
+        "user_reply_draft": "Hello, we have identified that multiple inbound ORDERS IDocs are failing in status 51. Please check transaction WE02 to review the exact error messages in the status records, fix the underlying business errors, and then reprocess the IDocs using transaction BD87."
+      },
+      "retrieved_kb_ids": [
+        "BASIS-001",
+        "PP-003",
+        "SD-006"
+      ],
+      "retrieval_top_score": 41.738,
+      "latency_ms": 9268,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "E21",
+      "subject": "user locked",
+      "gold": {
+        "module": "BASIS",
+        "priority": "P3",
+        "expected_decision": "suggest_fix",
+        "kb_article_id": "BASIS-002"
+      },
+      "got": {
+        "module": "BASIS",
+        "priority": "P3",
+        "priority_reason": "Single user locked, limited to one user's own task with a direct workaround/resolution available.",
+        "category": "User locked",
+        "root_cause_hypothesis": "Too many failed logon attempts in the SAP system.",
+        "missing_information": [],
+        "resolution_steps": [
+          {
+            "step": "Display the user in SU01: lock status and reason, validity dates.",
+            "tcode": "SU01"
+          },
+          {
+            "step": "Verify the requester's identity per the service desk process.",
+            "tcode": null
+          },
+          {
+            "step": "Unlock the user in SU01 and set an initial password; the user changes it at next logon.",
+            "tcode": "SU01"
+          }
+        ],
+        "kb_article_ids": [
+          "BASIS-002"
+        ],
+        "confidence": 0.98,
+        "decision": "suggest_fix",
+        "escalation_reason": null,
+        "user_reply_draft": "Hello, we have verified your request and unlocked your user AMEHTA in SU01. You should now be able to log in with your initial password."
+      },
+      "retrieved_kb_ids": [
+        "BASIS-002",
+        "BASIS-006",
+        "BASIS-004"
+      ],
+      "retrieval_top_score": 46.171,
+      "latency_ms": 1583,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "E22",
+      "subject": "sap problem",
+      "gold": {
+        "module": "UNKNOWN",
+        "priority": "P3",
+        "expected_decision": "need_more_info",
+        "kb_article_id": null
+      },
+      "got": {
+        "module": "UNKNOWN",
+        "priority": "P4",
+        "priority_reason": "The ticket description is too vague to determine any business impact or whether a critical process is blocked.",
+        "category": "General support request",
+        "root_cause_hypothesis": "The issue is unknown due to lack of descriptive details.",
+        "missing_information": [
+          "Error message text or screen content",
+          "Transaction code being used",
+          "Description of the specific business process or symptom"
+        ],
+        "resolution_steps": [],
+        "kb_article_ids": [],
+        "confidence": 0.9,
+        "decision": "need_more_info",
+        "escalation_reason": null,
+        "user_reply_draft": "Hello, could you please provide more details about the issue? Specifically, what transaction are you using and what error message or symptom are you seeing?"
+      },
+      "retrieved_kb_ids": [
+        "BASIS-005",
+        "BASIS-002",
+        "MM-001"
+      ],
+      "retrieval_top_score": 6.729,
+      "latency_ms": 1776,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "E23",
+      "subject": "order issue",
+      "gold": {
+        "module": "SD",
+        "priority": "P3",
+        "expected_decision": "need_more_info",
+        "kb_article_id": null
+      },
+      "got": {
+        "module": "SD",
+        "priority": "P3",
+        "priority_reason": "The issue impacts a single customer order and shipment without enough detail provided to classify as a business-blocking P2.",
+        "category": "Sales order shipping issue",
+        "root_cause_hypothesis": "The sales order may be blocked due to credit limits, missing customer sales area extension, or inventory stock deficit preventing delivery creation.",
+        "missing_information": [
+          "Sales order number",
+          "Customer name",
+          "Error message displayed when attempting to ship",
+          "Material or plant details"
+        ],
+        "resolution_steps": [
+          {
+            "step": "Provide the missing sales order number and error message so we can investigate further.",
+            "tcode": null
+          }
+        ],
+        "kb_article_ids": [
+          "SD-001",
+          "SD-006",
+          "MM-002"
+        ],
+        "confidence": 0.6,
+        "decision": "need_more_info",
+        "escalation_reason": null,
+        "user_reply_draft": "Hello, could you please provide the sales order number and any error message you receive when trying to ship? This will help us identify the issue."
+      },
+      "retrieved_kb_ids": [
+        "SD-001",
+        "SD-006",
+        "MM-002"
+      ],
+      "retrieval_top_score": 6.386,
+      "latency_ms": 1576,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "E24",
+      "subject": "posting error",
+      "gold": {
+        "module": "FI",
+        "priority": "P3",
+        "expected_decision": "need_more_info",
+        "kb_article_id": null
+      },
+      "got": {
+        "module": "MM",
+        "priority": "P3",
+        "priority_reason": "The impact is limited to one user's invoice posting task, and the error message or details are currently missing.",
+        "category": "Invoice posting error",
+        "root_cause_hypothesis": "The invoice posting is failing due to an unspecified validation, tax, or vendor block issue.",
+        "missing_information": [
+          "Error message text",
+          "Invoice document number or PO number",
+          "T-code used (e.g. MIRO, FB60)",
+          "Vendor number"
+        ],
+        "resolution_steps": [],
+        "kb_article_ids": [],
+        "confidence": 0.8,
+        "decision": "need_more_info",
+        "escalation_reason": null,
+        "user_reply_draft": "Hello! Could you please provide the exact error message, the T-code you are using (e.g. MIRO), and the invoice or vendor number? This will help us assist you faster."
+      },
+      "retrieved_kb_ids": [
+        "MM-007",
+        "FI-006",
+        "BASIS-005"
+      ],
+      "retrieval_top_score": 8.281,
+      "latency_ms": 1636,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "E25",
+      "subject": "stock wrong",
+      "gold": {
+        "module": "MM",
+        "priority": "P3",
+        "expected_decision": "need_more_info",
+        "kb_article_id": null
+      },
+      "got": {
+        "module": "MM",
+        "priority": "P3",
+        "priority_reason": "The impact is limited to a material stock discrepancy for a single warehouse clerk and lacks specific details.",
+        "category": "Stock discrepancy",
+        "root_cause_hypothesis": "The ticket is extremely vague, lacking material number, plant, storage location, and specific error messages.",
+        "missing_information": [
+          "material number",
+          "plant",
+          "storage location",
+          "exact error message or transaction",
+          "details on whether this is a physical count difference or a system transaction error"
+        ],
+        "resolution_steps": [],
+        "kb_article_ids": [],
+        "confidence": 0.8,
+        "decision": "need_more_info",
+        "escalation_reason": null,
+        "user_reply_draft": "Hello, please provide the material number, plant, storage location, and any error message or transaction details so we can investigate the stock issue."
+      },
+      "retrieved_kb_ids": [
+        "MM-002",
+        "SD-002",
+        "FI-006"
+      ],
+      "retrieval_top_score": 11.671,
+      "latency_ms": 1773,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "E26",
+      "subject": "job failed",
+      "gold": {
+        "module": "BASIS",
+        "priority": "P3",
+        "expected_decision": "need_more_info",
+        "kb_article_id": null
+      },
+      "got": {
+        "module": "BASIS",
+        "priority": "P3",
+        "priority_reason": "Impact is limited to a single report missing from a background job with no critical blocking of daily operations reported.",
+        "category": "Background job failed",
+        "root_cause_hypothesis": "The nightly background job failed or was canceled, leading to a missing report.",
+        "missing_information": [
+          "Job name",
+          "Job log details or error messages",
+          "Transaction where the job was checked"
+        ],
+        "resolution_steps": [
+          {
+            "step": "Open the job in SM37 and read the job log.",
+            "tcode": "SM37"
+          },
+          {
+            "step": "Fix the cause (e.g. unlock job user, correct variant data).",
+            "tcode": null
+          },
+          {
+            "step": "Reschedule or repeat the job.",
+            "tcode": "SM37"
+          }
+        ],
+        "kb_article_ids": [
+          "BASIS-004"
+        ],
+        "confidence": 0.85,
+        "decision": "need_more_info",
+        "escalation_reason": null,
+        "user_reply_draft": "Hello! Could you please provide the job name and any error messages from SM37 so we can investigate the failed job further?"
+      },
+      "retrieved_kb_ids": [
+        "BASIS-004",
+        "BASIS-006",
+        "BASIS-002"
+      ],
+      "retrieval_top_score": 24.626,
+      "latency_ms": 2166,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "E27",
+      "subject": "whole system slow",
+      "gold": {
+        "module": "BASIS",
+        "priority": "P1",
+        "expected_decision": "escalate_l2",
+        "kb_article_id": null
+      },
+      "got": {
+        "module": "BASIS",
+        "priority": "P1",
+        "priority_reason": "System-wide performance issue affecting all users across all plants and causing production confirmations to be delayed.",
+        "category": "System slow / timeouts",
+        "root_cause_hypothesis": "System-wide performance degradation or resource exhaustion potentially causing transaction timeouts across plants.",
+        "missing_information": [],
+        "resolution_steps": [
+          {
+            "step": "Check transactions and dumps in ST22 or SM50 to identify resource bottlenecks or large selections.",
+            "tcode": "ST22"
+          }
+        ],
+        "kb_article_ids": [
+          "BASIS-005"
+        ],
+        "confidence": 0.85,
+        "decision": "escalate_l2",
+        "escalation_reason": "System-wide performance and timeout issues across all plants require BASIS L2 intervention to analyze system resources, database locks, or work process distribution.",
+        "user_reply_draft": "Hello, thank you for reporting. We have received your ticket regarding the system-wide slowness. This has been escalated to our BASIS L2 team for immediate investigation."
+      },
+      "retrieved_kb_ids": [
+        "BASIS-005",
+        "MM-002",
+        "PP-002"
+      ],
+      "retrieval_top_score": 5.693,
+      "latency_ms": 3844,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "E28",
+      "subject": "change pricing procedure in prod",
+      "gold": {
+        "module": "SD",
+        "priority": "P3",
+        "expected_decision": "escalate_l2",
+        "kb_article_id": null
+      },
+      "got": {
+        "module": "SD",
+        "priority": "P3",
+        "priority_reason": "The user is requesting a configuration change in production for a new discount condition, which cannot be fulfilled directly in production and does not currently block daily transactions.",
+        "category": "Pricing procedure configuration request",
+        "root_cause_hypothesis": "The sales director requires a new discount condition type, which requires a formal change request and transport via the standard development-to-production landscape rather than direct configuration in production.",
+        "missing_information": [],
+        "resolution_steps": [],
+        "kb_article_ids": [],
+        "confidence": 0.95,
+        "decision": "escalate_l2",
+        "escalation_reason": "User is asking for a configuration change directly in the production environment (pricing procedure changes), which violates standard SAP transport procedures and requires L2/consulting involvement.",
+        "user_reply_draft": "Hello, direct configuration changes in the production environment are not permitted. Please submit a formal change request with the business requirements so we can implement the pricing condition through the correct transport landscape."
+      },
+      "retrieved_kb_ids": [
+        "SD-002",
+        "PP-002",
+        "PP-001"
+      ],
+      "retrieval_top_score": 18.748,
+      "latency_ms": 2327,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "E29",
+      "subject": "material ledger values corrupted",
+      "gold": {
+        "module": "FI",
+        "priority": "P2",
+        "expected_decision": "escalate_l2",
+        "kb_article_id": null
+      },
+      "got": {
+        "module": "FI",
+        "priority": "P1",
+        "priority_reason": "Data corruption and incorrect actual costs in the material ledger affect financial reporting and month-end close for a large number of materials across the business.",
+        "category": "Material ledger data corruption",
+        "root_cause_hypothesis": "Data corruption or incorrect valuation settings during the period-end closing execution, potentially requiring SAP support intervention or specialized FI/CO L2 investigation.",
+        "missing_information": [],
+        "resolution_steps": [
+          {
+            "step": "Stop any further related postings or closing activities to prevent compounding the corruption.",
+            "tcode": null
+          },
+          {
+            "step": "Escalate to L2 FI/CO support immediately for data analysis.",
+            "tcode": null
+          }
+        ],
+        "kb_article_ids": [],
+        "confidence": 0.9,
+        "decision": "escalate_l2",
+        "escalation_reason": "Material ledger values corrupted after period close indicates potential data corruption requiring L2 FI/CO investigation and possible SAP backend intervention.",
+        "user_reply_draft": "Hello, thank you for reporting this issue. Because this involves material ledger value corruption after period close, I am immediately escalating this ticket to our L2 FI/CO support team for urgent investigation. We will update you as soon as we have more information."
+      },
+      "retrieved_kb_ids": [
+        "MM-006",
+        "FI-001",
+        "PP-002"
+      ],
+      "retrieval_top_score": 6.238,
+      "latency_ms": 1880,
+      "cost_usd": 0.0,
+      "error": null
+    },
+    {
+      "id": "E30",
+      "subject": "allow negative stock",
+      "gold": {
+        "module": "MM",
+        "priority": "P3",
+        "expected_decision": "escalate_l2",
+        "kb_article_id": null
+      },
+      "got": {
+        "module": "MM",
+        "priority": "P3",
+        "priority_reason": "The user is requesting a system configuration change (negative stock) to prevent future stock deficit errors, but no urgent production-stopping incident is reported for a specific immediate transaction.",
+        "category": "Negative stock configuration request",
+        "root_cause_hypothesis": "The user frequently hits stock deficit errors during goods issues and wants to bypass this control via configuration rather than posting goods receipts or transfers correctly.",
+        "missing_information": [],
+        "resolution_steps": [],
+        "kb_article_ids": [
+          "MM-002"
+        ],
+        "confidence": 0.95,
+        "decision": "escalate_l2",
+        "escalation_reason": "Request to allow negative stock (plant or storage location configuration) which requires L2/basis/master data configuration review and is not permitted as a quick fix.",
+        "user_reply_draft": "Hello, we cannot enable negative stock as a quick fix because it is a configuration and audit decision. If you are experiencing stock deficit errors during goods issues, please check stock levels in MMBE and ensure goods receipts are posted first. I am escalating your configuration request to L2."
+      },
+      "retrieved_kb_ids": [
+        "MM-002",
+        "MM-006",
+        "SD-004"
+      ],
+      "retrieval_top_score": 22.828,
+      "latency_ms": 1855,
+      "cost_usd": 0.0,
+      "error": null
+    }
+  ]
+}

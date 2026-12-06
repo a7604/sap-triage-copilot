@@ -62,10 +62,14 @@ UNKNOWN (cannot tell from the ticket).
 
 Priority rules:
 - P1: production down or a business-critical process blocked for many users (e.g. a whole warehouse, plant or all EDI orders).
-- P2: important function impaired with no workaround.
-- P3: single user affected, or a workaround exists.
+- P2: an important business function is blocked with no workaround, even if only one person reported it
+  (e.g. month-end or period-close postings, payment runs, deliveries or billing that cannot be created,
+  production orders that cannot be released, foreign-currency postings failing).
+- P3: the impact is limited to one user's own task and it can wait or has a workaround (e.g. a single
+  transfer posting, one locked user, one blocked invoice, a missing master data extension).
 - P4: question, request, training, or cosmetic.
 Judge priority by business impact described in the ticket, not by the user's tone or capital letters.
+One reporter does not mean low impact: ask what process is stopped, not how many people wrote in.
 
 Decision rules:
 - suggest_fix: a provided KB article clearly matches and the ticket has enough detail to act on.
